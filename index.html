@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScamShield — Protect Yourself from Scam Calls</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #ffffff;
+      --surface:  #f4f6f9;
+      --border:   #d1d5db;
+      --text:     #1a1a2e;
+      --muted:    #4b5563;
+      --accent:   #1d4ed8;
+      --accent-h: #1e40af;
+      --danger:   #b91c1c;
+      --green:    #15803d;
+    }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    a { color: var(--accent); }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.3px;
+    }
+    .nav-logo span { color: var(--danger); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.95rem; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 860px; margin: 0 auto; }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--surface);
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: #dbeafe;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+      color: var(--text);
+    }
+    .hero h1 em { font-style: normal; color: var(--danger); }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 2.2rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2.2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      margin-left: 1rem;
+    }
+    .btn-outline:hover { background: #eff6ff; }
+
+    /* ── STAT BANNER ── */
+    .stat-banner {
+      background: var(--danger);
+      color: #fff;
+      text-align: center;
+      padding: 1.2rem 2rem;
+      font-size: 1rem;
+    }
+    .stat-banner strong { font-size: 1.5rem; display: block; }
+
+    /* ── HOW IT WORKS ── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .step h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .step p  { font-size: 0.95rem; color: var(--muted); }
+
+    /* ── FEATURES ── */
+    #features { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.8rem;
+      margin-top: 2.5rem;
+    }
+    .feature-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.6rem;
+    }
+    .feature-card .icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+    .feature-card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .feature-card p  { font-size: 0.92rem; color: var(--muted); }
+
+    /* ── WHY IT MATTERS ── */
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+    @media (max-width: 600px) { .why-grid { grid-template-columns: 1fr; } }
+    .why-stat {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      padding: 1.4rem 1.6rem;
+      border-radius: 0 10px 10px 0;
+    }
+    .why-stat .big { font-size: 2.2rem; font-weight: 800; color: var(--accent); display: block; }
+    .why-stat p { font-size: 0.95rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+    }
+    .cta-section h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 0.8rem; }
+    .cta-section p  { font-size: 1rem; opacity: 0.85; margin-bottom: 2rem; }
+    .btn-white {
+      background: #fff;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-white:hover { background: #eff6ff; }
+
+    /* ── SECTION HEADINGS ── */
+    .section-heading { text-align: center; }
+    .section-heading h2 { font-size: 1.9rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .section-heading p  { font-size: 1rem; color: var(--muted); max-width: 580px; margin: 0 auto; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Scam<span>Shield</span></a>
+    <ul class="nav-links">
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#why">Why it matters</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">IBM AI Learning Lab · SJSU</div>
+      <h1>Stop <em>scam calls</em> before<br>they reach your loved ones.</h1>
+      <p>ScamShield is a simple, accessible app that screens incoming calls and messages for known scam patterns — designed especially for elderly users.</p>
+      <a href="#how-it-works" class="btn btn-primary">See how it works</a>
+      <a href="#features" class="btn btn-outline">View features</a>
+    </div>
+  </section>
+
+  <!-- STAT BANNER -->
+  <div class="stat-banner">
+    <strong>$3.4 billion</strong>
+    lost by Americans aged 60+ to phone and internet fraud in 2023 — FBI IC3 Report
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-heading">
+        <h2>How ScamShield works</h2>
+        <p>Three simple steps — no technical knowledge required.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Call comes in</h3>
+          <p>An incoming call or message is received on your device as normal.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Automatic screening</h3>
+          <p>The number and any shared links are instantly checked against a blacklist and scam-pattern filters.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Alert or block</h3>
+          <p>Suspicious contacts are flagged with a clear warning or blocked automatically — your choice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Built to keep things simple</h2>
+        <p>Every feature is designed with accessibility and ease-of-use as the first priority.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="icon">🚫</span>
+          <h3>Number Blacklist</h3>
+          <p>A continuously updated list of known scam phone numbers that are blocked before the phone even rings.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🔍</span>
+          <h3>URI Pattern Filters</h3>
+          <p>Regex-based filters catch suspicious links sent via SMS or voicemail — fake bank URLs, phishing domains, and more.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🖥️</span>
+          <h3>Simple UI</h3>
+          <p>Large text, high contrast, and clear buttons. No confusing menus — anyone can use it on day one.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🔔</span>
+          <h3>Plain-language Alerts</h3>
+          <p>When a risk is detected, you see a clear message in everyday language — not tech jargon.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">📋</span>
+          <h3>Review Log</h3>
+          <p>A simple log lets you or a family member review what was blocked and why.</p>
+        </div>
+        <div class="feature-card">
+          <span class="icon">🛡️</span>
+          <h3>Always-on Protection</h3>
+          <p>Runs quietly in the background — no manual scanning required. Protection is automatic.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY IT MATTERS -->
+  <section id="why">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Why this matters</h2>
+        <p>Elder fraud is one of the fastest-growing crimes in the United States.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-stat">
+          <span class="big">#1</span>
+          <p>Imposter scams are the most reported fraud type targeting people over 60.</p>
+        </div>
+        <div class="why-stat">
+          <span class="big">1 in 5</span>
+          <p>Americans over 65 have been targeted by a financial scammer at least once.</p>
+        </div>
+        <div class="why-stat">
+          <span class="big">$33,915</span>
+          <p>Average loss per elderly victim — far higher than the overall fraud average.</p>
+        </div>
+        <div class="why-stat">
+          <span class="big">&lt; 1 min</span>
+          <p>How fast a scammer can steal personal information once a call is answered.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Protect someone you love — today.</h2>
+      <p>ScamShield is free, open-source, and takes less than five minutes to set up.</p>
+      <a href="https://github.com/nguyenngocphuongquynh/sjsu_ai_wiz" class="btn btn-white">View on GitHub</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p><strong>ScamShield</strong> · Built for the <strong>IBM AI Learning Lab</strong> at San José State University</p>
+    <p style="margin-top:0.4rem;">Open source · No data collected · Always free</p>
+  </footer>
+
+</body>
+</html>
