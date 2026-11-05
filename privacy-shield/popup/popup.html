@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PrivacyShield</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- ── Header ── -->
+  <header class="header">
+    <span class="logo">🛡️ PrivacyShield</span>
+    <button id="settings-btn" class="icon-btn" title="Update my preferences" aria-label="Update my preferences">⚙️</button>
+  </header>
+
+  <!-- ── Views (only one visible at a time) ── -->
+
+  <!-- Idle: user hasn't analyzed yet -->
+  <div id="view-idle" class="view">
+    <p class="description">
+      Click the button below to check this page's privacy policy or terms
+      against your preferences.
+    </p>
+
+    <!-- Cloud analysis toggle -->
+    <div class="cloud-toggle-row">
+      <label class="toggle-label" for="cloud-toggle">
+        <input type="checkbox" id="cloud-toggle" />
+        <span class="toggle-text">
+          Use AI analysis <span class="badge-new">IBM watsonx</span>
+        </span>
+      </label>
+      <p class="toggle-hint">
+        AI analysis sends the extracted text and your selected preferences to
+        our server and IBM watsonx.ai. Local pattern matching is always run first
+        at no cost and with no data leaving the browser.
+      </p>
+    </div>
+
+    <button id="analyze-btn" class="btn btn-primary btn-block">
+      🔍 Analyze this agreement
+    </button>
+    <p class="disclaimer">
+      This is a decision aid, not legal advice.
+      PrivacyShield does not accept agreements on your behalf.
+    </p>
+  </div>
+
+  <!-- Disclosure dialog — shown before first cloud request -->
+  <div id="view-disclosure" class="view hidden">
+    <div class="disclosure-icon">🔒</div>
+    <h2 class="disclosure-title">Before we send your data</h2>
+    <div class="disclosure-body">
+      <p>
+        When you choose <strong>Analyze with AI</strong>, PrivacyShield will:
+      </p>
+      <ul class="disclosure-list">
+        <li>Extract the visible agreement text from this page (excluding navigation, ads, hidden elements, and form values)</li>
+        <li>Send that text and only the preference categories you marked as <em>concerned</em> to our server (<strong>http://127.0.0.1:3001</strong>)</li>
+        <li>Our server forwards a structured prompt to <strong>IBM watsonx.ai</strong> in your configured region</li>
+      </ul>
+      <p class="disclosure-note">
+        We do not intentionally send cookies, browsing history, unrelated page
+        content, or form values. Automatic removal of personal details that may
+        appear in an agreement is not performed — review the agreement yourself
+        before making any decision.
+      </p>
+      <p class="disclosure-note">
+        IBM states that watsonx.ai foundation-model prompts are encrypted in
+        transit and are not used to improve IBM models, and that IBM does not
+        monitor or log model inputs or outputs. These claims reflect IBM's
+        current service terms; see
+        <a href="https://www.ibm.com/support/customer/csol/terms/" target="_blank" rel="noopener">IBM service terms</a>
+        for the authoritative version.
+      </p>
+      <p class="disclosure-note">
+        This tool helps you understand an agreement. It does not provide legal
+        advice and does not accept terms on your behalf.
+      </p>
+    </div>
+    <div class="disclosure-actions">
+      <button id="disclosure-confirm-btn" class="btn btn-primary">
+        Analyze with AI
+      </button>
+      <button id="disclosure-cancel-btn" class="btn btn-outline">
+        Cancel — use local matching only
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="view-loading" class="view hidden">
+    <div class="spinner" role="status" aria-label="Analyzing…"></div>
+    <p id="loading-text" class="loading-text">Reading the page…</p>
+  </div>
+
+  <!-- Error / cannot read -->
+  <div id="view-error" class="view hidden">
+    <div class="error-icon">⚠️</div>
+    <p id="error-message" class="error-message"></p>
+    <button id="retry-btn" class="btn btn-outline btn-block">Try again</button>
+  </div>
+
+  <!-- Results -->
+  <div id="view-results" class="view hidden">
+    <div class="results-header">
+      <span id="results-summary" class="results-summary"></span>
+      <button id="clear-btn" class="link-btn">Clear highlights</button>
+    </div>
+    <div id="results-source-badge" class="source-badge hidden"></div>
+    <div id="findings-list" class="findings-list" role="list"></div>
+    <div id="no-findings" class="no-findings hidden">
+      <span class="checkmark">✅</span>
+      <p>No clauses matched your concerns in this document.</p>
+      <p class="sub">This does not mean the policy is acceptable — only that the
+      specific patterns PrivacyShield checks were not found. Always read the
+      full policy yourself.</p>
+    </div>
+    <div id="truncation-notice" class="truncation-notice hidden">
+      ⚠️ This agreement was too long to fully analyze. The results cover only the
+      first part of the document. Read the remainder yourself.
+    </div>
+    <button id="reanalyze-btn" class="btn btn-outline btn-block mt">
+      🔄 Analyze again
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "privacy-shield",
+  "version": "0.1.0",
+  "description": "PrivacyShield – browser extension that compares a privacy policy against user preferences.",
+  "private": true,
+  "scripts": {
+    "test": "jest --testPathPattern=tests/"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "transform": {}
+  }
+}
