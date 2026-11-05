@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "PrivacyShield",
+  "version": "0.2.0",
+  "description": "Review a website's privacy policy against your personal data-sharing preferences. Optionally uses IBM watsonx.ai Granite for AI-powered analysis.",
+
+  "icons": {
+    "16":  "icons/icon16.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "PrivacyShield — Analyze this agreement"
+  },
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+
+  "host_permissions": [
+    "http://127.0.0.1:3001/*"
+  ],
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:3001;"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["onboarding/onboarding.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

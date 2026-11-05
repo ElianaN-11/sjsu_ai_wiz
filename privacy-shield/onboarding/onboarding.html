@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrivacyShield – Set Your Preferences</title>
+  <link rel="stylesheet" href="onboarding.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="logo">🛡️ PrivacyShield</div>
+      <p class="tagline">A decision aid — not legal advice.</p>
+    </header>
+
+    <main class="main">
+      <h1>Tell us what matters to you</h1>
+      <p class="intro">
+        When you analyze a privacy policy, PrivacyShield will look for
+        clauses that relate to the topics you care about most.
+        <strong>Nothing leaves your device.</strong>
+      </p>
+      <p class="intro">
+        For each topic below, choose how you feel. You can change these
+        any time by clicking the ⚙️ button in the extension.
+      </p>
+
+      <form id="prefs-form" aria-label="Privacy preferences">
+        <!-- Topics are injected here by onboarding.js -->
+        <div id="topics-container"></div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="save-btn">
+            Save my preferences &amp; get started
+          </button>
+        </div>
+      </form>
+
+      <p class="disclaimer">
+        PrivacyShield highlights clauses for your review. It does not
+        accept or reject agreements on your behalf, and its output should
+        not be treated as legal advice.
+      </p>
+    </main>
+  </div>
+
+  <script src="onboarding.js"></script>
+</body>
+</html>
