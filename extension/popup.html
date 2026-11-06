@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrivacyShield</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>PrivacyShield</h1>
+      <p class="intro">Paste a suspicious message to check for common warning signs.</p>
+      <label for="message">Message to analyze</label>
+      <textarea id="message" rows="8" placeholder="Paste an email, text, or transcript..."></textarea>
+      <button id="analyze" type="button">Analyze message</button>
+      <section id="result" aria-live="polite" hidden></section>
+    </main>
+    <script src="scam-analyzer.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

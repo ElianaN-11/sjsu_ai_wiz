@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "PrivacyShield Scam Analyzer",
+  "version": "0.1.0",
+  "description": "Analyze pasted messages for common scam warning signs.",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": [],
+  "host_permissions": []
+}

@@ -1,0 +1,13 @@
+{
+  "name": "sjsu-ai-wiz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Starter project for the PrivacyShield scam-analysis browser extension.",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/scam-analyzer.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
