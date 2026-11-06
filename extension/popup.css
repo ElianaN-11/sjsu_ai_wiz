@@ -1,0 +1,16 @@
+:root {
+  color: #172033;
+  background: #f7f9fc;
+  font-family: system-ui, sans-serif;
+}
+
+body { width: 320px; margin: 0; }
+main { padding: 18px; }
+h1 { margin: 0 0 6px; font-size: 1.4rem; }
+.intro { margin: 0 0 16px; color: #4b5563; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+textarea { width: 100%; padding: 8px; border: 1px solid #9ca3af; border-radius: 6px; resize: vertical; }
+button { width: 100%; margin-top: 12px; padding: 10px; border: 0; border-radius: 6px; color: white; background: #1d4ed8; cursor: pointer; }
+#result { margin-top: 16px; padding: 12px; border-radius: 6px; background: #e8eefc; }
+#result h2 { margin: 0 0 6px; font-size: 1rem; }
+#result ul { padding-left: 20px; }
