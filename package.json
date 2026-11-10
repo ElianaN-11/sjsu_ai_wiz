@@ -1,13 +1,12 @@
 {
-  "name": "sjsu-ai-wiz",
+  "name": "privacyshield-scam-analyzer",
   "version": "0.1.0",
-  "private": true,
-  "description": "Starter project for the PrivacyShield scam-analysis browser extension.",
+  "description": "PrivacyShield Scam Communication Analyzer — rule-based scam detection pipeline",
+  "type": "module",
   "scripts": {
-    "start": "node server/server.js",
-    "test": "node --test tests/scam-analyzer.test.js"
+    "test": "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18.0.0"
   }
 }
