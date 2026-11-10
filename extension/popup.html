@@ -1,21 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PrivacyShield</title>
-    <link rel="stylesheet" href="popup.css" />
-  </head>
-  <body>
-    <main>
-      <h1>PrivacyShield</h1>
-      <p class="intro">Paste a suspicious message to check for common warning signs.</p>
-      <label for="message">Message to analyze</label>
-      <textarea id="message" rows="8" placeholder="Paste an email, text, or transcript..."></textarea>
-      <button id="analyze" type="button">Analyze message</button>
-      <section id="result" aria-live="polite" hidden></section>
-    </main>
-    <script src="scam-analyzer.js"></script>
-    <script src="popup.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrivacyShield – Scam Analyzer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <h1 class="header__title">PrivacyShield</h1>
+    <p class="header__subtitle">Scam Communication Analyzer</p>
+  </header>
+
+  <main class="main">
+    <div class="form-group">
+      <label class="form-label" for="messageInput">
+        Paste the suspicious message here
+      </label>
+      <p class="form-hint" id="inputHint">
+        You can paste an email, text message, chat message, or voicemail transcript.
+      </p>
+      <textarea
+        id="messageInput"
+        class="textarea"
+        rows="8"
+        aria-describedby="inputHint"
+        placeholder="Paste your message here…"
+        spellcheck="false"
+      ></textarea>
+    </div>
+
+    <button id="analyzeBtn" class="btn btn-primary" type="button">
+      Check this message
+    </button>
+
+    <div id="resultPanel" class="result-panel" aria-live="polite" aria-atomic="true" hidden>
+      <!-- Result rendered by resultRenderer.js -->
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>PrivacyShield · IBM AI Learning Lab · SJSU</p>
+    <p class="footer__note">Results are for guidance only. Contact your bank through an official channel if you are unsure.</p>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
 </html>

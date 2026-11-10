@@ -1,13 +1,90 @@
-const messageInput = document.querySelector('#message');
-const analyzeButton = document.querySelector('#analyze');
-const result = document.querySelector('#result');
+/**
+ * popup.js
+ *
+ * Orchestrator for the PrivacyShield Scam Communication Analyzer popup.
+ *
+ * Wires the "Check this message" button to the analysis pipeline:
+ *   1. Read user input from the textarea
+ *   2. Validate that the input is not empty
+ *   3. Call scamAnalyzer.analyze() with the raw text
+ *   4. Render the structured result via resultRenderer
+ *
+ * This module runs in the browser extension popup context (Chrome MV3).
+ * All imports use relative paths; no bundler is required.
+ */
 
-analyzeButton.addEventListener('click', () => {
-  const analysis = analyzeScamMessage(messageInput.value);
-  result.hidden = false;
-  result.innerHTML = `
-    <h2>Risk level: ${analysis.riskLevel}</h2>
-    <p>${analysis.summary}</p>
-    ${analysis.warningSigns.length ? `<strong>Warning signs</strong><ul>${analysis.warningSigns.map((sign) => `<li>${sign}</li>`).join('')}</ul>` : '<p>No common warning signs detected.</p>'}
-  `;
+import { analyze }                    from './pipeline/scamAnalyzer.js';
+import { renderResult, renderError }  from './pipeline/resultRenderer.js';
+
+// ── DOM references ─────────────────────────────────────────────────────────
+const messageInput = document.getElementById('messageInput');
+const analyzeBtn   = document.getElementById('analyzeBtn');
+const resultPanel  = document.getElementById('resultPanel');
+
+// ── Validation ─────────────────────────────────────────────────────────────
+
+const MIN_LENGTH = 20;   // characters — ignore very short accidental pastes
+
+function validateInput(text) {
+  if (!text || text.trim().length === 0) {
+    return 'Please paste a message before clicking "Check this message".';
+  }
+  if (text.trim().length < MIN_LENGTH) {
+    return 'The message is too short to analyze. Please paste the full text.';
+  }
+  return null; // valid
+}
+
+// ── Button state helpers ───────────────────────────────────────────────────
+
+function setLoading(loading) {
+  analyzeBtn.disabled = loading;
+  if (loading) {
+    analyzeBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking…';
+  } else {
+    analyzeBtn.textContent = 'Check this message';
+  }
+}
+
+// ── Main handler ───────────────────────────────────────────────────────────
+
+function handleAnalyze() {
+  const rawText = messageInput.value;
+
+  // Validate
+  const validationError = validateInput(rawText);
+  if (validationError) {
+    renderError(validationError, resultPanel);
+    return;
+  }
+
+  setLoading(true);
+
+  // Use setTimeout so the spinner renders before the (synchronous) analysis runs
+  setTimeout(() => {
+    try {
+      const result = analyze(rawText);
+      renderResult(result, resultPanel);
+    } catch (err) {
+      renderError(
+        'Something went wrong while analyzing the message. Please try again.',
+        resultPanel
+      );
+      console.error('[PrivacyShield] Analysis error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, 0);
+}
+
+// ── Event listeners ────────────────────────────────────────────────────────
+
+analyzeBtn.addEventListener('click', handleAnalyze);
+
+// Allow Ctrl+Enter / Cmd+Enter as a keyboard shortcut
+messageInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    handleAnalyze();
+  }
 });

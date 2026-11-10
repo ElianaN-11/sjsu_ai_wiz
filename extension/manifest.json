@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "PrivacyShield Scam Analyzer",
+  "name": "PrivacyShield – Scam Communication Analyzer",
   "version": "0.1.0",
-  "description": "Analyze pasted messages for common scam warning signs.",
+  "description": "Analyze suspicious emails, text messages, chat messages, and voicemail transcripts for scam warning signs.",
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_title": "PrivacyShield"
   },
   "permissions": [],
-  "host_permissions": []
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
 }
