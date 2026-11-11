@@ -1,0 +1,67 @@
+// Grammarly-style per-site choice for the popup.
+// Usage in popup.js:   import { initSiteAccess } from './siteAccess.js';
+//                      initSiteAccess(document.getElementById('site-access'));
+import { getAdapter, supportedSiteNames } from './content/adapters.js';
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+const send = (msg) => chrome.runtime.sendMessage(msg);
+
+export async function initSiteAccess(container) {
+  container.replaceChildren();
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let url;
+  try { url = new URL(tab.url); } catch { url = null; }
+
+  if (!url || !/^https?:$/.test(url.protocol)) {
+    container.appendChild(el('p', 'PrivacyShield cannot run on this page.'));
+    return;
+  }
+
+  const origin = url.origin;
+  if (!getAdapter(url.hostname)) {
+    container.appendChild(el('p',
+      `Automatic checking works on ${supportedSiteNames().join(', ')}. You can still paste a message below.`));
+    return;
+  }
+
+  const status = await send({ type: 'get-site-status', origin });
+  container.appendChild(el('h2', `Check messages on ${url.hostname} automatically?`));
+
+  if (status.enabled) {
+    container.appendChild(el('p', 'PrivacyShield is ON for this site.'));
+    const off = el('button', 'Turn off for this site', 'ps-btn');
+    off.addEventListener('click', async () => {
+      await send({ type: 'disable-site', origin, block: false });
+      initSiteAccess(container);
+    });
+    container.appendChild(off);
+    return;
+  }
+
+  container.appendChild(el('p', status.blocked
+    ? 'PrivacyShield is OFF for this site.'
+    : 'PrivacyShield will read the message you have open and show a warning on the page. Nothing is sent anywhere.'));
+
+  const allow = el('button', 'Allow', 'ps-btn ps-primary');
+  // permissions.request must run directly inside the click handler (user gesture).
+  allow.addEventListener('click', async () => {
+    const granted = await chrome.permissions.request({ origins: [origin + '/*'] });
+    if (granted) await send({ type: 'enable-site', origin });
+    else await send({ type: 'disable-site', origin, block: true });
+    initSiteAccess(container);
+  });
+
+  const deny = el('button', "Don't allow", 'ps-btn');
+  deny.addEventListener('click', async () => {
+    await send({ type: 'disable-site', origin, block: true });
+    initSiteAccess(container);
+  });
+
+  container.append(allow, deny);
+}
