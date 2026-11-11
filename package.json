@@ -4,7 +4,10 @@
   "description": "PrivacyShield Scam Communication Analyzer — rule-based scam detection pipeline",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js"
+    "test":        "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js",
+    "test:server": "node --test tests/server.test.js",
+    "test:all":    "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js tests/server.test.js",
+    "server":      "node server/index.js"
   },
   "engines": {
     "node": ">=18.0.0"
