@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phishing Scanner</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <!-- On-demand scan trigger — clicking this causes popup.js to inject the
+         scanner scripts into the active tab via chrome.scripting.executeScript. -->
+    <button id="scan-btn">Scan This Page</button>
+
+    <!-- Risk level banner — JS adds one of: risk-high, risk-medium, risk-low, risk-none -->
+    <div id="banner"></div>
+
+    <!-- One-line summary: "N finding(s) — score: X" -->
+    <p id="summary"></p>
+
+    <!-- URL of the scanned page, truncated to 60 chars by JS -->
+    <p id="page-url"></p>
+
+    <!-- Scrollable list of finding cards, populated by popup.js -->
+    <div id="findings-list"></div>
+
+    <button id="send-ai-btn" title="Send the scan result to the IBM watsonx.ai Granite model for analysis">
+      Send to AI Agent
+    </button>
+
+    <div id="ai-response"></div>
+
+    <script src="../config.js"></script>
+    <script src="popup.js" defer></script>
+  </body>
+</html>

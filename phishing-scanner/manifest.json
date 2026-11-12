@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Phishing Scanner",
+  "version": "0.1.0",
+  "description": "Scans any webpage for phishing indicators (suspicious keywords, misleading URLs, lookalike domains) entirely client-side — no data leaves your browser.",
+
+  "permissions": ["storage", "activeTab", "scripting"],
+
+  "host_permissions": [
+    "https://us-south.ml.cloud.ibm.com/*",
+    "https://iam.cloud.ibm.com/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Phishing Scanner",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
