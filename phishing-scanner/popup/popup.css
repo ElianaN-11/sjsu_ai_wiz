@@ -1,0 +1,187 @@
+/*
+ * popup/popup.css
+ *
+ * Popup width is constrained by Chrome to ~800px max; 320px is conventional
+ * for readability.
+ *
+ * Severity colour palette mirrors content/highlight.css (Tailwind tones):
+ *   High   — red-600   #dc2626 / red-50  #fee2e2
+ *   Medium — orange-500 #f97316 / orange-50 #fff7ed
+ *   Low    — green-600  #16a34a / green-50 #f0fdf4
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Body                                                                         */
+/* ─────────────────────────────────────────────────────────────────────────── */
+body {
+  width: 320px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Risk-level banner                                                             */
+/* Colour class is added by popup.js: risk-high | risk-medium | risk-low | risk-none */
+/* ─────────────────────────────────────────────────────────────────────────── */
+#banner {
+  padding: 12px 16px;
+  font-weight: bold;
+  font-size: 15px;
+  text-align: center;
+}
+
+.risk-high   { background: #dc2626; color: #ffffff; }
+.risk-medium { background: #f97316; color: #ffffff; }
+.risk-low    { background: #facc15; color: #1c1c1c; }
+.risk-none   { background: #16a34a; color: #ffffff; }
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Summary line                                                                  */
+/* ─────────────────────────────────────────────────────────────────────────── */
+#summary {
+  padding: 8px 16px;
+  margin: 0;
+  color: #57606a;
+  font-size: 13px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Page URL (truncated)                                                          */
+/* ─────────────────────────────────────────────────────────────────────────── */
+#page-url {
+  padding: 4px 16px;
+  margin: 0;
+  font-size: 11px;
+  color: #57606a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Findings list container                                                       */
+/* ─────────────────────────────────────────────────────────────────────────── */
+#findings-list {
+  padding: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Individual finding card                                                       */
+/* ─────────────────────────────────────────────────────────────────────────── */
+.finding-card {
+  background: #f7f8fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+/* Severity badge — colour class added by popup.js: badge-high | badge-medium | badge-low */
+.finding-card .severity-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.badge-high   { background: #fee2e2; color: #dc2626; }
+.badge-medium { background: #fff7ed; color: #f97316; }
+.badge-low    { background: #f0fdf4; color: #16a34a; }
+
+/* Rule category label beside the badge */
+.finding-card .category {
+  font-size: 11px;
+  color: #57606a;
+  margin-left: 6px;
+}
+
+/* Plain-English description of the finding */
+.finding-card .description {
+  font-size: 13px;
+  color: #1f2328;
+  margin: 4px 0;
+}
+
+/* The exact text/URL that triggered the rule */
+.finding-card .evidence {
+  font-size: 11px;
+  color: #57606a;
+  font-family: monospace;
+  word-break: break-all;
+  background: #f7f8fa;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* "Send to AI Agent" button                                                     */
+/* ─────────────────────────────────────────────────────────────────────────── */
+#send-ai-btn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 8px 16px;
+  padding: 10px;
+  background: #3b82d4;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#send-ai-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* Empty-state message when no findings were produced                            */
+/* ─────────────────────────────────────────────────────────────────────────── */
+.no-findings {
+  padding: 16px;
+  text-align: center;
+  color: #57606a;
+  font-size: 13px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* AI response panel                                                              */
+/* Shows the Granite model's verdict after the user clicks "Send to AI Agent".   */
+/* ─────────────────────────────────────────────────────────────────────────── */
+#ai-response {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 16px 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  /* Preserve newlines in the AI's response so paragraphs and lists display
+     correctly — without this all the text would run together on one line. */
+  white-space: pre-wrap;
+}
+
+/* Hide the panel entirely when it has no content so it doesn't take up space
+   before the user has clicked the button.  The :empty selector matches an
+   element that has no child nodes (including no text nodes). */
+#ai-response:empty {
+  display: none;
+}
+
+/* Shown while waiting for the network response — muted and italic to
+   signal "work in progress" without alarming the user. */
+.ai-loading {
+  color: #57606a;
+  font-style: italic;
+}

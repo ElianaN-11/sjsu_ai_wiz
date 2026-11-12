@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Phishing Scanner — Test Page</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+    h1 { color: #dc2626; }
+    h2 { color: #1f2328; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; }
+    .section { background: #f7f8fa; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+    .label { font-size: 12px; color: #57606a; text-transform: uppercase; font-weight: bold; margin-bottom: 6px; }
+    a { color: #3b82d4; }
+  </style>
+</head>
+<body>
+
+  <h1>⚠ Phishing Scanner Test Page</h1>
+  <p>This page is designed to trigger the Phishing Scanner extension.
+     Load it in Chrome while the extension is active, then click the toolbar icon
+     to see findings. Open DevTools (F12) to watch for highlight spans being added.</p>
+
+  <p><strong>How to load this page:</strong> In Chrome, press Ctrl+O (or File → Open),
+     navigate to <code>phishing-scanner/tests/phishing-test-page.html</code> and open it.
+     Then reload the tab so the content script injects into it.</p>
+
+  <!-- =====================================================================
+       SECTION 1 — Keyword triggers
+       Expected: several HIGH and MEDIUM keyword findings
+       ===================================================================== -->
+  <h2>Section 1 — Keyword Triggers</h2>
+  <div class="section">
+    <div class="label">High-severity phrases (should be highlighted in red)</div>
+    <p>Dear user, please <strong>verify your account</strong> to avoid suspension.</p>
+    <p>We have detected <strong>unusual sign-in activity</strong> on your profile.</p>
+    <p>You must <strong>confirm your password</strong> within 24 hours.</p>
+    <p>There has been <strong>unauthorized access</strong> detected on your account.</p>
+    <p>Please <strong>verify your identity</strong> to continue using our services.</p>
+  </div>
+
+  <div class="section">
+    <div class="label">Medium-severity phrases (should be highlighted in orange)</div>
+    <p><strong>Urgent action required</strong> — your subscription is about to expire.</p>
+    <p>This is your <strong>final notice</strong> regarding your outstanding balance.</p>
+    <p><strong>Dear valued customer</strong>, your account requires immediate attention.</p>
+    <p><strong>Last warning</strong>: failure to respond will result in account closure.</p>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 2 — URL triggers
+       Expected: domain mismatch, plain HTTP, IP address findings
+       ===================================================================== -->
+  <h2>Section 2 — URL Triggers</h2>
+  <div class="section">
+    <div class="label">Display-text domain mismatch (high) — link says paypal.com but goes elsewhere</div>
+    <p>Click here to verify: <a href="http://evil-phishing-site.com/verify">paypal.com</a></p>
+
+    <div class="label" style="margin-top:12px">Plain HTTP link (medium) — no encryption</div>
+    <p>Reset your password: <a href="http://somebank.com/reset">Click here to reset</a></p>
+
+    <div class="label" style="margin-top:12px">IP address URL (high) — raw IP instead of domain</div>
+    <p>Account portal: <a href="http://192.168.1.100/login">Access your account</a></p>
+
+    <div class="label" style="margin-top:12px">Excessive subdomains (medium) — disguised domain</div>
+    <p>Secure login: <a href="https://paypal.com.account.verify.secure.evil.com/login">Secure Login Portal</a></p>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 3 — Sender domain triggers
+       Expected: lookalike domain findings
+       ===================================================================== -->
+  <h2>Section 3 — Sender Domain Triggers</h2>
+  <div class="section">
+    <div class="label">Lookalike sender domains (high) — homoglyph substitutions</div>
+    <p>From: security@paypa1.com</p>
+    <p>From: no-reply@g00gle.com</p>
+    <p>From: support@arnazon.com</p>
+    <p>Reply-To: billing@rnicrosof t.com</p>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 4 — Clean content (should NOT trigger)
+       Expected: zero findings for this section
+       ===================================================================== -->
+  <h2>Section 4 — Clean Content (should NOT be flagged)</h2>
+  <div class="section">
+    <div class="label">These should produce no findings</div>
+    <p>Thank you for your purchase. Your order has been confirmed.</p>
+    <p>Here is your monthly invoice. Please review it at your convenience.</p>
+    <p>From: newsletter@google.com</p>
+    <a href="https://example.com/about">Learn more about us</a>
+  </div>
+
+</body>
+</html>
