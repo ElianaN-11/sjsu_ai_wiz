@@ -15,8 +15,9 @@ const send = (msg) => chrome.runtime.sendMessage(msg);
 export async function initSiteAccess(container) {
   container.replaceChildren();
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  // tab can be undefined if the popup is opened from the extensions management page.
   let url;
-  try { url = new URL(tab.url); } catch { url = null; }
+  try { url = tab ? new URL(tab.url) : null; } catch { url = null; }
 
   if (!url || !/^https?:$/.test(url.protocol)) {
     container.appendChild(el('p', 'PrivacyShield cannot run on this page.'));

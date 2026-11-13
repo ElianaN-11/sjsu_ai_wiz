@@ -6,7 +6,7 @@
   "scripts": {
     "test":        "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js",
     "test:server": "node --test tests/server.test.js",
-    "test:all":    "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js tests/server.test.js",
+    "test:all":    "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js tests/server.test.js tests/verdict.test.js tests/adapters.test.js",
     "server":      "node server/index.js"
   },
   "engines": {
