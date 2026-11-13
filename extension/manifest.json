@@ -1,13 +1,37 @@
 {
   "manifest_version": 3,
   "name": "PrivacyShield – Scam Communication Analyzer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Analyze suspicious emails, text messages, chat messages, and voicemail transcripts for scam warning signs.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "PrivacyShield"
   },
-  "permissions": [],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "scripting", "activeTab"],
+  "optional_host_permissions": [
+    "https://mail.google.com/*",
+    "https://outlook.live.com/*",
+    "https://outlook.office.com/*",
+    "https://outlook.office365.com/*",
+    "https://mail.yahoo.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content/*.js", "pipeline/*.js", "shared/*.js"],
+      "matches": [
+        "https://mail.google.com/*",
+        "https://outlook.live.com/*",
+        "https://outlook.office.com/*",
+        "https://outlook.office365.com/*",
+        "https://mail.yahoo.com/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   }

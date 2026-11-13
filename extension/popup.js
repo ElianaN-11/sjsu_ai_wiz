@@ -9,12 +9,15 @@
  *   3. Call scamAnalyzer.analyze() with the raw text
  *   4. Render the structured result via resultRenderer
  *
+ * Also initialises the Grammarly-style per-site Allow section via siteAccess.js.
+ *
  * This module runs in the browser extension popup context (Chrome MV3).
  * All imports use relative paths; no bundler is required.
  */
 
 import { analyze }                    from './pipeline/scamAnalyzer.js';
 import { renderResult, renderError }  from './pipeline/resultRenderer.js';
+import { initSiteAccess }             from './siteAccess.js';
 
 // ── DOM references ─────────────────────────────────────────────────────────
 const messageInput = document.getElementById('messageInput');
@@ -76,6 +79,11 @@ function handleAnalyze() {
     }
   }, 0);
 }
+
+// ── Site-access panel (Grammarly-style Allow / Don't allow) ───────────────
+// .catch() ensures async rejections are also caught and never break the paste-and-check feature.
+initSiteAccess(document.getElementById('site-access'))
+  .catch((err) => console.error('[PrivacyShield] siteAccess init error:', err));
 
 // ── Event listeners ────────────────────────────────────────────────────────
 

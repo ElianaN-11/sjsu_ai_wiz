@@ -28,13 +28,9 @@ async function enableSite(origin) {
     }]);
   }
 
-  // Start working on tabs that are already open, without a page reload.
-  const tabs = await chrome.tabs.query({ url: origin + '/*' });
-  for (const tab of tabs) {
-    chrome.scripting
-      .executeScript({ target: { tabId: tab.id }, files: ['content/loader.js'] })
-      .catch(() => {});
-  }
+  // Note: injecting into already-open tabs would require the "tabs" permission
+  // (chrome.tabs.query with a url filter). Without it the query returns [].
+  // The registered content script will run automatically on next navigation.
 
   const { allowedSites, blockedSites } = await getLists();
   await chrome.storage.local.set({
