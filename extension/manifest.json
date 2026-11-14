@@ -28,8 +28,7 @@
         "https://outlook.office.com/*",
         "https://outlook.office365.com/*",
         "https://mail.yahoo.com/*"
-      ],
-      "use_dynamic_url": true
+      ]
     }
   ],
   "content_security_policy": {

@@ -39,11 +39,21 @@ async function enableSite(origin) {
   });
 }
 
-async function disableSite(origin, { block }) {
+async function disableSite(origin, { block, tabId }) {
   const id = idFor(origin);
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
   if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [id] });
   await chrome.permissions.remove({ origins: [origin + '/*'] }).catch(() => {});
+
+  // Tell the already-running content script on the active tab to tear itself down
+  // (remove all banners and disconnect its MutationObserver).
+  // tabId is passed from the popup via siteAccess.js, which knows the active tab.
+  if (tabId) {
+    await chrome.scripting.executeScript({
+      target: { tabId, allFrames: false },
+      func: () => chrome.runtime.sendMessage({ type: 'ps-disable' }),
+    }).catch(() => {});
+  }
 
   const { allowedSites, blockedSites } = await getLists();
   await chrome.storage.local.set({
@@ -69,7 +79,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await enableSite(msg.origin);
         return { ok: true };
       case 'disable-site':
-        await disableSite(msg.origin, { block: !!msg.block });
+        await disableSite(msg.origin, { block: !!msg.block, tabId: msg.tabId });
         return { ok: true };
       case 'open-details': {
         if (!isValidResult(msg.result)) return { ok: false };

@@ -12,6 +12,9 @@ const NARROW_PX = 360; // below this width, use the floating card instead of inl
 // element -> { hash, host, dismissed }. Message TEXT is never stored, only a hash.
 const seen = new WeakMap();
 
+// All banner host elements ever inserted, so we can remove them all on disable.
+const allBanners = new Set();
+
 function hash(str) {
   let h = 5381;
   for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
@@ -51,6 +54,7 @@ async function scan() {
         onDetails: () =>
           chrome.runtime.sendMessage({ type: 'open-details', result, source: adapter.label }),
       });
+      allBanners.add(entry.host);
       seen.set(el, entry);
     }
   } finally {
@@ -60,10 +64,29 @@ async function scan() {
 
 export function start() {
   let timer = null;
+  let observer = null;
+
   const schedule = () => {
     clearTimeout(timer);
     timer = setTimeout(scan, 600); // debounce: webmail mutates the page constantly
   };
-  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+
+  observer = new MutationObserver(schedule);
+  observer.observe(document.body, { childList: true, subtree: true });
   schedule();
+
+  // Listen for the background telling us to shut down (user clicked "Turn off").
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg?.type !== 'ps-disable') return;
+    // Stop the observer and cancel any pending scan.
+    observer.disconnect();
+    clearTimeout(timer);
+    // Remove every banner we inserted on this page.
+    for (const host of allBanners) {
+      if (host.isConnected) host.remove();
+    }
+    allBanners.clear();
+    // Reset the loaded flag so the script can be re-started if the user re-enables.
+    window.__privacyShieldLoaded = false;
+  });
 }
