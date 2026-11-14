@@ -25,6 +25,9 @@ export async function initSiteAccess(container) {
   }
 
   const origin = url.origin;
+  // tabId is needed so the background can target the correct tab when disabling.
+  const tabId = tab?.id;
+
   if (!getAdapter(url.hostname)) {
     container.appendChild(el('p',
       `Automatic checking works on ${supportedSiteNames().join(', ')}. You can still paste a message below.`));
@@ -38,7 +41,7 @@ export async function initSiteAccess(container) {
     container.appendChild(el('p', 'PrivacyShield is ON for this site.'));
     const off = el('button', 'Turn off for this site', 'ps-btn');
     off.addEventListener('click', async () => {
-      await send({ type: 'disable-site', origin, block: false });
+      await send({ type: 'disable-site', origin, block: false, tabId });
       initSiteAccess(container);
     });
     container.appendChild(off);
@@ -54,13 +57,13 @@ export async function initSiteAccess(container) {
   allow.addEventListener('click', async () => {
     const granted = await chrome.permissions.request({ origins: [origin + '/*'] });
     if (granted) await send({ type: 'enable-site', origin });
-    else await send({ type: 'disable-site', origin, block: true });
+    else await send({ type: 'disable-site', origin, block: true, tabId });
     initSiteAccess(container);
   });
 
   const deny = el('button', "Don't allow", 'ps-btn');
   deny.addEventListener('click', async () => {
-    await send({ type: 'disable-site', origin, block: true });
+    await send({ type: 'disable-site', origin, block: true, tabId });
     initSiteAccess(container);
   });
 
