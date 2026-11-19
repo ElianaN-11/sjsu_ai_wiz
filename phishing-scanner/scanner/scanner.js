@@ -201,6 +201,46 @@ function extractSenderText() {
     return '';
   }
 
+  const snippets = [];
+
+  // ── Email-client-specific selectors ────────────────────────────────────────
+  //
+  // Generic label searching (see below) is unreliable on Gmail and Outlook Web
+  // because those apps render the sender address in specific DOM elements rather
+  // than as plain "From: ..." text in the visible body.  We query those elements
+  // directly first, before falling back to the generic approach.
+  //
+  // HOW TO FIND THESE SELECTORS:
+  //   Open the email client in Chrome, open DevTools (F12), click the Inspector
+  //   tab, hover over the sender address in the email, and note the element's
+  //   class or data attribute.  These selectors were chosen because they target
+  //   the sender name/address region specifically and are stable across common
+  //   Gmail and Outlook Web versions.
+
+  // Gmail — the sender address appears inside an element with class "go".
+  // The .go span is a direct child of the message header area and contains
+  // only the "From" address value (not a label), making it safe to push directly.
+  const gmailSender = document.querySelector('.go');
+  if (gmailSender) {
+    const text = (gmailSender.innerText || '').trim();
+    if (text) snippets.push(text);
+  }
+
+  // Outlook Web — the sender block lives inside a <div> with the
+  // data-testid attribute "emailRecipientSection".
+  // We grab all text from that element, which includes the "From" value.
+  const outlookSender = document.querySelector('[data-testid="emailRecipientSection"]');
+  if (outlookSender) {
+    const text = (outlookSender.innerText || '').trim();
+    if (text) snippets.push(text);
+  }
+
+  // ── Generic label search (fallback) ────────────────────────────────────────
+  //
+  // For any other rendered email view (e.g. a forwarded email opened as a
+  // webpage, or a less common webmail client), we search the visible body text
+  // for the standard email-header label strings: "From:", "Sender:", "Reply-To:".
+
   // We reuse innerText (layout-aware) for the same reasons as extractBodyText.
   // We cap at 50,000 chars to avoid scanning an unnecessarily large string.
   const fullText = (document.body.innerText ?? document.body.textContent ?? '')
@@ -212,8 +252,6 @@ function extractSenderText() {
 
   // The labels we recognise as header-field markers.
   const LABELS = ['from:', 'sender:', 'reply-to:'];
-
-  const snippets = [];
 
   for (const label of LABELS) {
     // String.prototype.indexOf returns -1 if the label is not found, or the

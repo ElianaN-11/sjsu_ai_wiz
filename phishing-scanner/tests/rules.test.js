@@ -240,3 +240,62 @@ test('checkSenderDomain: should not flag unrecognised unknown domain', function 
   assert(findings.length === 0,
     `Expected 0 findings for unknown domain but got ${findings.length}`);
 });
+
+// ---------------------------------------------------------------------------
+// Test 13 — Brand name used as subdomain on a foreign domain must be flagged
+// ---------------------------------------------------------------------------
+test('checkSenderDomain: should flag brand-in-subdomain spoofing as high', function () {
+  // "ubereats@ubereats.platformenvironment.co" is the exact pattern seen in
+  // the screenshot.  The registrable domain is "platformenvironment.co" which
+  // is NOT in KNOWN_GOOD_DOMAINS, but "ubereats" IS in KNOWN_BRAND_NAMES.
+  // rules.js should detect this as a brand-in-subdomain spoofing attack.
+  const findings = checkSenderDomain('From: ubereats@ubereats.platformenvironment.co');
+
+  assert(findings.length >= 1,
+    'Expected at least one finding for brand-in-subdomain spoofing but got none');
+
+  const hasHigh = findings.some(f => f.severity === 'high');
+  assert(hasHigh,
+    'Expected severity "high" for brand-in-subdomain spoofing');
+
+  const hasSenderCategory = findings.some(f => f.ruleCategory === 'sender');
+  assert(hasSenderCategory,
+    'Expected ruleCategory "sender" for brand-in-subdomain spoofing');
+});
+
+// ---------------------------------------------------------------------------
+// Test 14 — Legitimate subdomain of a known-good domain must NOT be flagged
+// ---------------------------------------------------------------------------
+test('checkSenderDomain: should not flag legitimate subdomain of known-good domain', function () {
+  // "support@mail.google.com" — the registrable domain is "google.com" which
+  // IS in KNOWN_GOOD_DOMAINS, so the brand-in-subdomain check must not fire.
+  // The homoglyph check also does not fire because "mail.google.com" normalises
+  // to itself and is not directly in KNOWN_GOOD_DOMAINS, but we guard against
+  // false-positives by checking the registrable domain first.
+  //
+  // NOTE: the homoglyph check compares the full domain "mail.google.com" against
+  // KNOWN_GOOD_DOMAINS which contains "google.com" — no match, so it passes
+  // through to the brand-in-subdomain check.  The registrable domain
+  // "google.com" IS in KNOWN_GOOD_DOMAINS, so we correctly skip it.
+  const findings = checkSenderDomain('From: support@mail.google.com');
+
+  assert(findings.length === 0,
+    `Expected 0 findings for legitimate Google subdomain but got ${findings.length}`);
+});
+
+// ---------------------------------------------------------------------------
+// Test 15 — "congratulations!" in page body must be flagged as medium
+// ---------------------------------------------------------------------------
+test('checkKeywords: should flag "congratulations!" as medium severity', function () {
+  // "congratulations!" (with exclamation mark) is in MEDIUM_KEYWORDS.
+  // This matches the exact text shown in the phishing email screenshot
+  // ("Congratulations!" in the purple banner).
+  const findings = checkKeywords('Congratulations! You have won a gift card.');
+
+  assert(findings.length >= 1,
+    'Expected at least one finding for "congratulations!" but got none');
+
+  const hasMedium = findings.some(f => f.severity === 'medium');
+  assert(hasMedium,
+    'Expected severity "medium" for "congratulations!" but found none');
+});

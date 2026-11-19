@@ -110,21 +110,29 @@
 //   same `window` object across multiple injections, so a flag set here on the
 //   first injection is still present on the second injection.
 //
-//   We check for `window.__phishScanDone`.  If it is already `true`, we bail
-//   out immediately with `return` inside an IIFE (Immediately Invoked Function
-//   Expression) — we can't use a top-level `return` in a script, so we wrap
-//   the guard in an anonymous function that we call straight away.
+//   We store the URL that was scanned in `window.__phishScanDoneUrl`.  On each
+//   injection we compare that stored URL to the current `window.location.href`.
+//   If they match, the same page has already been scanned and we bail out.
+//   If they differ, the user has navigated to a new page (or a new email inside
+//   a single-page webmail app like Gmail or Outlook Web) and we run a fresh scan.
 //
-//   After the scan completes successfully, we set the flag to `true` so any
-//   future injection of this file into the same tab is a no-op.
+// WHY URL COMPARISON INSTEAD OF A BOOLEAN FLAG?
+//   Webmail clients (Gmail, Outlook Web) are single-page applications (SPAs).
+//   When you click from one email to another the browser does NOT perform a full
+//   page navigation — the existing `window` object persists with all its
+//   properties intact.  A simple boolean `window.__phishScanDone = true` would
+//   therefore block scanning of every email after the first one in the session.
 //
-// NOTE: `window.__phishScanDone` is reset automatically if the page navigates
-// (because navigation creates a fresh window object), so scanning a newly
-// loaded page always works regardless of how many times the old page was scanned.
-if (window.__phishScanDone) {
-  // Already scanned this tab — nothing to do.
+//   Storing the scanned URL and re-checking it on every injection means:
+//     • Clicking "Scan This Page" twice on the same email → second click is a no-op.
+//     • Clicking "Scan This Page" on a different email   → fresh scan runs correctly.
+//
+//   A full page navigation also works correctly: navigation creates a new window
+//   object, so `window.__phishScanDoneUrl` is undefined and the scan always runs.
+if (window.__phishScanDoneUrl === window.location.href) {
+  // This exact URL has already been scanned in this window — nothing to do.
   // eslint-disable-next-line no-console
-  console.log('[Phishing Scanner] content.js: scan already done for this page, skipping.');
+  console.log('[Phishing Scanner] content.js: scan already done for this URL, skipping.');
   // Wrap in a void expression so the script exits cleanly without a syntax
   // error (top-level `return` is not valid in a plain script context).
   void 0;
@@ -169,9 +177,11 @@ chrome.runtime.sendMessage({ type: 'SCAN_RESULT', payload: result }, (response) 
 // Highlighting is pure DOM work — it does not need storage or the background.
 highlightFindings(result.findings);
 
-// Mark this tab as scanned so that a second injection of this script (if the
-// user clicks "Scan This Page" again) exits immediately without re-running.
-window.__phishScanDone = true;
+// Mark this URL as scanned.  Storing the URL (instead of a simple boolean)
+// means that navigating to a different email in a single-page webmail app
+// (Gmail, Outlook Web) will correctly allow a fresh scan, because the new
+// email's URL will not match the stored one.
+window.__phishScanDoneUrl = window.location.href;
 
 } // end of double-inject guard else-block
 

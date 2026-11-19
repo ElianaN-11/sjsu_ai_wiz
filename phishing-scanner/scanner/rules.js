@@ -64,6 +64,7 @@ const MEDIUM_KEYWORDS = [
   'limited time offer',
   'you have been selected',
   'congratulations you',
+  'congratulations!',
   'dear valued customer',
   'final notice',
   'last warning',
@@ -344,6 +345,52 @@ const KNOWN_GOOD_DOMAINS = new Set([
 ]);
 
 /**
+ * A set of well-known brand name strings (all lower-case) that phishers
+ * commonly embed as a subdomain label to impersonate the brand.
+ *
+ * WHAT IS A BRAND-IN-SUBDOMAIN ATTACK?
+ *   Rather than registering a lookalike domain, the attacker registers a
+ *   generic domain (e.g. platformenvironment.co) and puts the brand name as
+ *   a subdomain label to make the full address look convincing at a glance:
+ *
+ *     ubereats@ubereats.platformenvironment.co
+ *                ^^^^^^^^ ← brand label   ^^^^^^^^^^^^^^^^^^^^^^^^^^^ ← real domain
+ *
+ *   The email client shows "ubereats.platformenvironment.co" and many users
+ *   read only the first part ("ubereats") and assume it is legitimate.
+ *
+ * HOW WE DETECT IT:
+ *   We split the sender domain into its dot-separated labels (e.g.
+ *   ["ubereats", "platformenvironment", "co"]) and check whether any label
+ *   that is NOT the registrable domain (second-to-last + TLD) exactly matches
+ *   a known brand name.  If it does, and the registrable domain is not itself
+ *   in KNOWN_GOOD_DOMAINS, we flag it as high severity.
+ */
+const KNOWN_BRAND_NAMES = new Set([
+  'paypal',
+  'amazon',
+  'apple',
+  'microsoft',
+  'google',
+  'facebook',
+  'instagram',
+  'netflix',
+  'bankofamerica',
+  'chase',
+  'wellsfargo',
+  'gmail',
+  'outlook',
+  'yahoo',
+  'ubereats',
+  'uber',
+  'ebay',
+  'twitter',
+  'linkedin',
+  'dropbox',
+  'adobe',
+]);
+
+/**
  * normaliseDomain(domain)
  *
  * Applies homoglyph substitutions to a domain string so that visually
@@ -454,9 +501,49 @@ function checkSenderDomain(senderText) {
           'into trusting the sender.',
         evidence: match[0], // the full email address, e.g. support@paypa1.com
       });
+      continue;
     }
-    // If neither condition matched, the domain is unknown — we don't flag
-    // unknown domains as suspicious on their own, to avoid false positives.
+
+    // ── Brand-in-subdomain check ──────────────────────────────────────────
+    //
+    // Check whether any subdomain label matches a known brand name while the
+    // registrable domain (the last two labels, e.g. "platformenvironment.co")
+    // is NOT itself a known-good domain.
+    //
+    // "registrable domain" = the last two dot-separated labels.  For
+    //   "ubereats.platformenvironment.co"
+    //   labels = ["ubereats", "platformenvironment", "co"]
+    //   registrableDomain = "platformenvironment.co"   ← NOT in KNOWN_GOOD_DOMAINS
+    //   subdomainLabels   = ["ubereats"]                ← "ubereats" IS in KNOWN_BRAND_NAMES
+    //
+    // We only run this check when there is at least one subdomain label (i.e.
+    // the domain has more than two dot-separated parts) so that legitimate
+    // addresses like support@paypal.com are never re-examined here.
+    const labels = originalDomain.split('.');
+    if (labels.length > 2) {
+      const registrableDomain = labels.slice(-2).join('.');
+      if (!KNOWN_GOOD_DOMAINS.has(registrableDomain)) {
+        // The registrable domain is not a known legitimate one.
+        // Check whether any subdomain label is a well-known brand.
+        const subdomainLabels = labels.slice(0, -2);
+        const matchedBrand = subdomainLabels.find(
+          (label) => KNOWN_BRAND_NAMES.has(label),
+        );
+        if (matchedBrand) {
+          findings.push({
+            ruleCategory: 'sender',
+            severity: 'high',
+            description:
+              `The sender domain "${originalDomain}" uses "${matchedBrand}" as a subdomain ` +
+              `label to impersonate that brand, but the actual sending domain is ` +
+              `"${registrableDomain}". This is a common spoofing technique.`,
+            evidence: match[0],
+          });
+        }
+      }
+    }
+    // If none of the checks matched, the domain is unknown — we do not flag
+    // unknown domains on their own to avoid false positives.
   }
 
   return findings;
