@@ -6,8 +6,9 @@
   "scripts": {
     "test":        "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js",
     "test:server": "node --test tests/server.test.js",
-    "test:all":    "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js tests/server.test.js tests/verdict.test.js tests/adapters.test.js",
-    "server":      "node server/index.js"
+    "test:watsonx": "node --test tests/watsonxClient.test.js",
+    "test:all":    "node --test tests/inputNormalizer.test.js tests/ruleEngine.test.js tests/scamAnalyzer.test.js tests/server.test.js tests/verdict.test.js tests/adapters.test.js tests/watsonxClient.test.js",
+    "server":      "node --env-file=server/.env server/index.js"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -7,8 +7,8 @@
  * ──────
  *   GET  /health         → confirms the server is running
  *   POST /api/analyze    → accepts { "text": "..." }, validates input,
- *                          returns a structured placeholder response
- *                          (watsonx.ai / Granite integration is NOT yet wired)
+ *                          runs IBM watsonx.ai / Granite analysis,
+ *                          falls back to a placeholder if AI is unavailable
  *
  * Security model
  * ──────────────
@@ -25,17 +25,18 @@
  */
 
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join, dirname } from 'node:path';
+import { analyzeWithWatsonx } from './watsonxClient.js';
 
 // ── Environment ────────────────────────────────────────────────────────────
 
-const PORT    = Number(process.env.PORT)    || 3000;
-// Credentials are read here in production; unused until watsonx.ai is wired.
-// const WATSONX_API_KEY    = process.env.WATSONX_API_KEY    || '';
-// const WATSONX_PROJECT_ID = process.env.WATSONX_PROJECT_ID || '';
-// const WATSONX_URL        = process.env.WATSONX_URL        || '';
+const PORT               = Number(process.env.PORT) || 3000;
+const WATSONX_API_KEY    = process.env.WATSONX_API_KEY    || '';
+const WATSONX_PROJECT_ID = process.env.WATSONX_PROJECT_ID || '';
+const WATSONX_URL        = process.env.WATSONX_URL        || 'https://us-south.ml.cloud.ibm.com';
+const WATSONX_MODEL_ID   = process.env.WATSONX_MODEL_ID   || '';
+
+const AI_ENABLED = !!(WATSONX_API_KEY && WATSONX_PROJECT_ID && WATSONX_MODEL_ID);
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -106,10 +107,13 @@ async function readJSON(req) {
 /** GET /health */
 function handleHealth(req, res) {
   sendJSON(res, 200, {
-    status:  'ok',
-    service: 'PrivacyShield backend proxy',
-    version: '0.1.0',
-    message: 'Server is running. watsonx.ai integration is not yet active.',
+    status:    'ok',
+    service:   'PrivacyShield backend proxy',
+    version:   '0.2.0',
+    aiEnabled: AI_ENABLED,
+    message:   AI_ENABLED
+      ? 'Server is running. watsonx.ai integration is active.'
+      : 'Server is running. Set WATSONX_API_KEY, WATSONX_PROJECT_ID, and WATSONX_MODEL_ID to enable AI analysis.',
   });
 }
 
@@ -145,10 +149,31 @@ async function handleAnalyze(req, res) {
     );
   }
 
-  // ── Placeholder response ────────────────────────────────────────────────
-  // IBM watsonx.ai / Granite is not yet connected.
-  // The rule-based analysis in extension/pipeline/scamAnalyzer.js runs
-  // client-side. This endpoint will eventually augment that with AI analysis.
+  // ── AI analysis ─────────────────────────────────────────────────────────
+
+  if (AI_ENABLED) {
+    try {
+      const result = await analyzeWithWatsonx(text, {
+        apiKey:    WATSONX_API_KEY,
+        projectId: WATSONX_PROJECT_ID,
+        url:       WATSONX_URL,
+        modelId:   WATSONX_MODEL_ID,
+      });
+
+      if (result) {
+        return sendJSON(res, 200, {
+          ...result,
+          meta: { source: 'watsonx', aiEnabled: true, textLength: text.length },
+        });
+      }
+      // result is null → AI call succeeded but response was unparseable; fall through
+    } catch {
+      // AI call failed (network error, timeout, etc.) → fall through to placeholder
+    }
+  }
+
+  // ── Placeholder fallback ─────────────────────────────────────────────────
+  // Used when AI is not configured or the AI call fails.
 
   sendJSON(res, 200, {
     riskLevel:            'uncertain',
@@ -162,11 +187,7 @@ async function handleAnalyze(req, res) {
       'Review the rule-based results shown in the extension.',
       'If you are unsure, contact the organization through an official channel.',
     ],
-    meta: {
-      source:    'placeholder',
-      aiEnabled: false,
-      textLength: text.length,
-    },
+    meta: { source: 'placeholder', aiEnabled: false, textLength: text.length },
   });
 }
 
@@ -214,6 +235,6 @@ if (isMain) {
   server.listen(PORT, () => {
     console.log(`PrivacyShield proxy server listening on http://localhost:${PORT}`);
     console.log('Routes: GET /health · POST /api/analyze');
-    console.log('watsonx.ai integration: not yet active');
+    console.log(`watsonx.ai integration: ${AI_ENABLED ? 'ACTIVE' : 'not configured (set env vars to enable)'}`);
   });
 }
