@@ -85,38 +85,33 @@ function httpsPost(hostname, path, headers, body) {
   });
 }
 
-// ── Prompt builder ──────────────────────────────────────────────────────────
+// ── Chat messages builder ───────────────────────────────────────────────────
 
 /**
- * Build the prompt sent to Granite.
- * We ask for a JSON object with exactly the six AnalysisResult fields.
- * Keeping the message text out of the JSON structure prevents prompt injection.
+ * Build the chat messages array for the /ml/v1/text/chat API.
+ * System message sets the task; user message provides the text to analyze.
  */
-function buildPrompt(messageText) {
-  return `You are a scam detection assistant helping older adults stay safe. Analyze the following message and respond with ONLY a valid JSON object — no markdown, no explanation, no extra text.
-
-The JSON must have exactly these six fields:
-{
-  "riskLevel": "high" | "medium" | "low" | "uncertain",
-  "scamType": "string — name of scam type, or 'None identified'",
-  "warningSigns": ["array of plain-English warning signs found, or empty array"],
-  "requestedInformation": ["array of personal info types requested, or empty array"],
-  "explanation": "one plain-English paragraph explaining the verdict for a non-technical adult",
-  "recommendedActions": ["array of plain-English action steps"]
-}
-
-Risk level definitions:
-- high: strong signs of a scam (impersonation + threat, or 3+ warning categories)
-- medium: 2 warning categories matched
-- low: 1 warning category matched
-- uncertain: no clear warning signs found
-
-Message to analyze:
----
-${messageText}
----
-
-Respond with ONLY the JSON object.`;
+function buildMessages(messageText) {
+  return [
+    {
+      role: 'system',
+      content:
+        'You are a scam detection assistant helping older adults stay safe. ' +
+        'When given a message, respond with ONLY a valid JSON object — no markdown, no explanation, no extra text. ' +
+        'The JSON must have exactly these six fields: ' +
+        '"riskLevel" (one of: high, medium, low, uncertain), ' +
+        '"scamType" (string, e.g. "Government impersonation scam" or "None identified"), ' +
+        '"warningSigns" (array of plain-English strings, or []), ' +
+        '"requestedInformation" (array of personal info types requested, or []), ' +
+        '"explanation" (one plain-English paragraph for a non-technical adult), ' +
+        '"recommendedActions" (array of plain-English action steps). ' +
+        'Risk level: high = impersonation+threat or 3+ warning categories; medium = 2 categories; low = 1 category; uncertain = none.',
+    },
+    {
+      role: 'user',
+      content: `Analyze this message for scam warning signs:\n\n${messageText}`,
+    },
+  ];
 }
 
 // ── Response parser ─────────────────────────────────────────────────────────
@@ -177,20 +172,19 @@ export async function analyzeWithWatsonx(text, credentials) {
     return null; // IAM unreachable or key invalid — caller falls back to rules
   }
 
-  // Parse the base URL to get hostname and base path
-  const baseUrl = new URL(url);
+  // Parse the base URL to get hostname
+  const baseUrl  = new URL(url);
   const hostname = baseUrl.hostname;
-  const apiPath  = '/ml/v1/text/generation?version=2023-05-29';
+  // Use the chat API — text/generation is deprecated and returns empty with Granite 4
+  const apiPath  = '/ml/v1/text/chat?version=2023-05-29';
 
   const requestBody = {
     model_id:   modelId,
     project_id: projectId,
-    input:      buildPrompt(text),
+    messages:   buildMessages(text),
     parameters: {
-      decoding_method: 'greedy',
-      max_new_tokens:  600,
-      stop_sequences:  [],
-      temperature:     0,
+      max_new_tokens: 600,
+      temperature:    0,
     },
   };
 
@@ -206,8 +200,8 @@ export async function analyzeWithWatsonx(text, credentials) {
 
   const response = JSON.parse(raw);
 
-  // watsonx wraps results in results[0].generated_text
-  const generatedText = response?.results?.[0]?.generated_text;
+  // chat API wraps the reply in choices[0].message.content
+  const generatedText = response?.choices?.[0]?.message?.content;
   if (!generatedText) return null;
 
   return parseResponse(generatedText);

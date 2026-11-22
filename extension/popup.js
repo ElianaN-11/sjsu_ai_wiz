@@ -16,6 +16,7 @@
  */
 
 import { analyze }                    from './pipeline/scamAnalyzer.js';
+import { analyzeWithProxy }           from './pipeline/watsonxClient.js';
 import { renderResult, renderError }  from './pipeline/resultRenderer.js';
 import { initSiteAccess }             from './siteAccess.js';
 
@@ -51,7 +52,7 @@ function setLoading(loading) {
 
 // ── Main handler ───────────────────────────────────────────────────────────
 
-function handleAnalyze() {
+async function handleAnalyze() {
   const rawText = messageInput.value;
 
   // Validate
@@ -63,21 +64,30 @@ function handleAnalyze() {
 
   setLoading(true);
 
-  // Use setTimeout so the spinner renders before the (synchronous) analysis runs
-  setTimeout(() => {
-    try {
-      const result = analyze(rawText);
-      renderResult(result, resultPanel);
-    } catch (err) {
-      renderError(
-        'Something went wrong while analyzing the message. Please try again.',
-        resultPanel
-      );
-      console.error('[PrivacyShield] Analysis error:', err);
-    } finally {
-      setLoading(false);
+  try {
+    // Step 1 — Rule-based analysis (instant, offline)
+    const ruleResult = analyze(rawText);
+
+    // Step 2 — AI fallback: if rules are inconclusive, ask the proxy
+    if (ruleResult.riskLevel === 'low' || ruleResult.riskLevel === 'uncertain') {
+      const aiResult = await analyzeWithProxy(rawText);
+      if (aiResult) {
+        renderResult(aiResult, resultPanel);
+        return;
+      }
+      // AI unavailable or server not running — show rule result as-is
     }
-  }, 0);
+
+    renderResult(ruleResult, resultPanel);
+  } catch (err) {
+    renderError(
+      'Something went wrong while analyzing the message. Please try again.',
+      resultPanel
+    );
+    console.error('[PrivacyShield] Analysis error:', err);
+  } finally {
+    setLoading(false);
+  }
 }
 
 // ── Site-access panel (Grammarly-style Allow / Don't allow) ───────────────

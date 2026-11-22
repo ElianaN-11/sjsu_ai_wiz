@@ -12,7 +12,7 @@ async function getLists() {
   return { allowedSites, blockedSites };
 }
 
-async function enableSite(origin) {
+async function enableSite(origin, { tabId } = {}) {
   const hasPermission = await chrome.permissions.contains({ origins: [origin + '/*'] });
   if (!hasPermission) throw new Error('Permission not granted');
 
@@ -28,9 +28,18 @@ async function enableSite(origin) {
     }]);
   }
 
-  // Note: injecting into already-open tabs would require the "tabs" permission
-  // (chrome.tabs.query with a url filter). Without it the query returns [].
-  // The registered content script will run automatically on next navigation.
+  // Immediately inject into the already-open tab so the user sees results
+  // without needing to navigate away and come back.
+  // We use activeTab permission (granted when the popup opens) so we don't
+  // need "tabs" permission to query by URL.
+  if (tabId) {
+    await chrome.scripting.executeScript({
+      target: { tabId, allFrames: false },
+      files: ['content/loader.js'],
+    }).catch(() => {
+      // Tab may have navigated away or be a privileged page — not fatal.
+    });
+  }
 
   const { allowedSites, blockedSites } = await getLists();
   await chrome.storage.local.set({
@@ -76,7 +85,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return { enabled: allowedSites.includes(msg.origin), blocked: blockedSites.includes(msg.origin) };
       }
       case 'enable-site':
-        await enableSite(msg.origin);
+        await enableSite(msg.origin, { tabId: msg.tabId });
         return { ok: true };
       case 'disable-site':
         await disableSite(msg.origin, { block: !!msg.block, tabId: msg.tabId });

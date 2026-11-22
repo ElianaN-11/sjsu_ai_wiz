@@ -6,7 +6,10 @@
   try {
     const mod = await import(chrome.runtime.getURL('content/main.js'));
     mod.start();
-  } catch {
-    // Fail silently: never break the page the user is reading.
+  } catch (err) {
+    // Log to the page's console so developers can diagnose in DevTools.
+    // Never break the page the user is reading.
+    console.error('[PrivacyShield] Failed to load scanner:', err);
+    window.__privacyShieldLoaded = false; // allow retry on next navigation
   }
 })();
