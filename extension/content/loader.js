@@ -3,8 +3,12 @@
 (async () => {
   if (window.__privacyShieldLoaded) return;
   window.__privacyShieldLoaded = true;
+  console.log('[PS] loader starting on', location.hostname);
   try {
-    const mod = await import(chrome.runtime.getURL('content/main.js'));
+    const url = chrome.runtime.getURL('content/main.js');
+    console.log('[PS] importing', url);
+    const mod = await import(url);
+    console.log('[PS] start() called');
     mod.start();
   } catch (err) {
     // Log to the page's console so developers can diagnose in DevTools.

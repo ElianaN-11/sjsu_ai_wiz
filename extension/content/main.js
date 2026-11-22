@@ -8,7 +8,7 @@ const analyze = scamModule.analyze ?? scamModule.default?.analyze ?? scamModule.
 
 const MIN_CHARS = 20;
 const MAX_CHARS = 20000;
-const NARROW_PX = 360; // below this width, use the floating card instead of inline
+const DEBOUNCE_MS = 800; // ms to wait after a DOM mutation before scanning
 
 // element -> { hash, host, dismissed }. Message TEXT is never stored, only a hash.
 const seen = new WeakMap();
@@ -28,35 +28,52 @@ async function scan() {
   scanning = true;
   try {
     const adapter = getAdapter(location.hostname);
-    if (!adapter) return;
+    if (!adapter) {
+      console.debug('[PS] no adapter for', location.hostname);
+      return;
+    }
 
-    for (const { el, subject } of adapter.findMessages(document)) {
+    const messages = adapter.findMessages(document);
+    console.debug('[PS] scan fired — adapter:', adapter.label, '— messages found:', messages.length);
+
+    for (const { el, subject } of messages) {
       const body = (el.innerText || '').trim();
-      if (body.length < MIN_CHARS || body.length > MAX_CHARS) continue;
+      console.debug('[PS] element text length:', body.length, '— element:', el);
+
+      if (body.length < MIN_CHARS) { console.debug('[PS] skip: too short'); continue; }
+      if (body.length > MAX_CHARS) { console.debug('[PS] skip: too long'); continue; }
 
       const text = subject ? `${subject}\n${body}` : body;
       const h = hash(text);
       const prev = seen.get(el);
-      if (prev && prev.hash === h && (prev.dismissed || prev.host?.isConnected)) continue;
+      if (prev && prev.hash === h && (prev.dismissed || prev.host?.isConnected)) {
+        console.debug('[PS] skip: already shown for this element/hash');
+        continue;
+      }
 
       let result;
       try {
         // Step 1 — rule-based analysis (instant, offline)
         result = await analyze(text);
+        console.debug('[PS] rule result:', result.riskLevel, result.scamType);
 
         // Step 2 — AI fallback if rules are inconclusive
         if (result.riskLevel === 'low' || result.riskLevel === 'uncertain') {
           const aiResult = await analyzeWithProxy(text);
-          if (aiResult) result = aiResult;
+          if (aiResult) {
+            console.debug('[PS] AI result:', aiResult.riskLevel);
+            result = aiResult;
+          }
         }
-      } catch {
+      } catch (err) {
+        console.error('[PS] analysis error:', err);
         continue;
       }
 
+      console.debug('[PS] showing banner for riskLevel:', result.riskLevel);
       const entry = { hash: h, host: null, dismissed: false };
-      const narrow = el.getBoundingClientRect().width < NARROW_PX;
       entry.host = showBanner(el, result, {
-        mode: narrow ? 'floating' : 'inline',
+        mode: 'floating',
         replace: prev?.host,
         onDismiss: () => { entry.dismissed = true; },
         onDetails: () =>
@@ -76,7 +93,7 @@ export function start() {
 
   const schedule = () => {
     clearTimeout(timer);
-    timer = setTimeout(scan, 600); // debounce: webmail mutates the page constantly
+    timer = setTimeout(scan, DEBOUNCE_MS); // debounce: webmail mutates the page constantly
   };
 
   observer = new MutationObserver(schedule);

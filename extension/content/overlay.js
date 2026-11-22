@@ -59,11 +59,12 @@ export function showBanner(anchorEl, result, opts = {}) {
 
   const v = verdictFor(result.riskLevel);
   const level = result.riskLevel;
-  const compact = level === 'low' || mode === 'floating';
+  // compact = small header-only style; use it only for low-risk verdicts
+  const compact = level === 'low';
 
   const host = document.createElement('privacyshield-banner');
   host.style.cssText = mode === 'floating'
-    ? 'position:fixed;top:16px;right:16px;z-index:2147483647;display:block;width:min(440px,calc(100vw - 32px));'
+    ? 'position:fixed;top:16px;right:16px;z-index:2147483647;display:block;width:min(480px,calc(100vw - 32px));box-shadow:0 4px 24px rgba(0,0,0,0.18);'
     : 'display:block;margin:12px 0;';
 
   const root = host.attachShadow({ mode: 'closed' });
@@ -87,18 +88,15 @@ export function showBanner(anchorEl, result, opts = {}) {
   top.appendChild(heading);
   card.appendChild(top);
 
-  // Full detail inline only for medium/high when there is room.
-  if (!compact && (level === 'high' || level === 'medium')) {
-    const body = el('div', 'body');
-    body.appendChild(el('p', '', v.advice));
-    if (result.warningSigns?.length) {
-      body.appendChild(el('p', '', 'What we noticed:'));
-      body.appendChild(list(result.warningSigns, 3));
-    }
-    card.appendChild(body);
-  } else if (level === 'uncertain') {
-    card.appendChild(el('div', 'body')).appendChild(el('p', '', v.advice));
+  // Show advice text for every risk level so the banner is never just a colored header.
+  // For high/medium (non-compact) also show the warning signs list.
+  const body = el('div', 'body');
+  body.appendChild(el('p', '', v.advice));
+  if (!compact && (level === 'high' || level === 'medium') && result.warningSigns?.length) {
+    body.appendChild(el('p', '', 'What we noticed:'));
+    body.appendChild(list(result.warningSigns, 3));
   }
+  card.appendChild(body);
 
   const row = el('div', 'row');
   const more = el('button', '', 'See full details');
