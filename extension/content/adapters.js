@@ -14,9 +14,17 @@ const ADAPTERS = [
     label: 'Gmail',
     hosts: ['mail.google.com'],
     findMessages(doc) {
+      // h2.hP — subject line (stable since ~2015, verify if Gmail redesigns)
       const subject = doc.querySelector('h2.hP')?.innerText || '';
-      return outermost([...doc.querySelectorAll('div.a3s')].filter(isVisible))
-        .map((el) => ({ el, subject }));
+      // div.a3s.aiL — the rendered message body in the current Gmail UI.
+      // Plain div.a3s matches many elements including empty quoted-reply wrappers;
+      // the .aiL sub-class narrows it to the actual visible message content.
+      // Fall back to plain div.a3s if .aiL matches nothing (older Gmail layout).
+      let candidates = [...doc.querySelectorAll('div.a3s.aiL')].filter(isVisible);
+      if (candidates.length === 0) {
+        candidates = [...doc.querySelectorAll('div.a3s')].filter(isVisible);
+      }
+      return outermost(candidates).map((el) => ({ el, subject }));
     },
   },
   {
