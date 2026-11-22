@@ -50,13 +50,13 @@ export async function initSiteAccess(container) {
 
   container.appendChild(el('p', status.blocked
     ? 'PrivacyShield is OFF for this site.'
-    : 'PrivacyShield will read the message you have open and show a warning on the page. Nothing is sent anywhere.'));
+    : 'PrivacyShield reads only the message you have open — not your inbox or any other email. Your message text is never stored or sent to any cloud service. Analysis runs on your device; if a deeper check is needed, the text is sent only to a local server on your own computer.'));
 
   const allow = el('button', 'Allow', 'ps-btn ps-primary');
   // permissions.request must run directly inside the click handler (user gesture).
   allow.addEventListener('click', async () => {
     const granted = await chrome.permissions.request({ origins: [origin + '/*'] });
-    if (granted) await send({ type: 'enable-site', origin });
+    if (granted) await send({ type: 'enable-site', origin, tabId });
     else await send({ type: 'disable-site', origin, block: true, tabId });
     initSiteAccess(container);
   });

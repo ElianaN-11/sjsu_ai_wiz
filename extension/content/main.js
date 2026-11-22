@@ -1,6 +1,7 @@
 import { getAdapter } from './adapters.js';
 import { showBanner } from './overlay.js';
 import * as scamModule from '../pipeline/scamAnalyzer.js';
+import { analyzeWithProxy } from '../pipeline/watsonxClient.js';
 
 // Tolerate either `export function analyze` or a default export.
 const analyze = scamModule.analyze ?? scamModule.default?.analyze ?? scamModule.default;
@@ -40,7 +41,14 @@ async function scan() {
 
       let result;
       try {
+        // Step 1 — rule-based analysis (instant, offline)
         result = await analyze(text);
+
+        // Step 2 — AI fallback if rules are inconclusive
+        if (result.riskLevel === 'low' || result.riskLevel === 'uncertain') {
+          const aiResult = await analyzeWithProxy(text);
+          if (aiResult) result = aiResult;
+        }
       } catch {
         continue;
       }
