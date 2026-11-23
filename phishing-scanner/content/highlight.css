@@ -1,0 +1,119 @@
+/*
+ * content/highlight.css
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * WHAT THIS FILE DOES
+ * ─────────────────────────────────────────────────────────────────────────────
+ * This stylesheet is injected into every page by Chrome (listed under
+ * "css" in the manifest.json content_scripts entry, alongside content.js).
+ * Its sole job is to define the visual appearance of the highlights that
+ * content.js adds to suspicious content on the page.
+ *
+ * Three classes are defined:
+ *
+ *   .phish-highlight-high   — red background + outline for high-severity
+ *                             keyword phrases (e.g. "verify your account")
+ *
+ *   .phish-highlight-medium — orange/amber background + outline for medium-
+ *                             severity phrases (e.g. "urgent action required")
+ *
+ *   .phish-highlight-url    — wavy red underline + dashed outline for
+ *                             suspicious links flagged by the URL/sender rules
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * WHY !important?
+ * ─────────────────────────────────────────────────────────────────────────────
+ * CSS has a concept called SPECIFICITY — a scoring system the browser uses to
+ * decide which rule "wins" when two rules target the same element and the same
+ * property.  The specificity hierarchy is (from highest to lowest priority):
+ *
+ *   1. Inline styles          e.g. <span style="color: red">
+ *   2. ID selectors           e.g. #username { color: red }
+ *   3. Class / pseudo-class   e.g. .highlight { color: red }
+ *   4. Element selectors      e.g. span { color: red }
+ *
+ * This extension injects its CSS into sites like Gmail, Outlook Web, or
+ * Microsoft 365 — all of which have their own very specific stylesheets
+ * that use IDs, deeply nested selectors, and sometimes even inline styles.
+ * Without !important, those site rules would win the specificity battle and
+ * our highlight colours would be completely invisible to the user.
+ *
+ * !important overrides ALL specificity rules.  It is a declaration of
+ * "this must win, no matter what else is on the page."  In normal web
+ * development !important is considered bad practice because it makes styles
+ * hard to override intentionally.  Here, however, it is exactly the right
+ * tool — we genuinely want our security highlights to always be visible,
+ * regardless of what CSS the host page has applied.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * WHY outline INSTEAD OF border?
+ * ─────────────────────────────────────────────────────────────────────────────
+ * CSS border is part of the "box model" — it contributes to the element's
+ * width and height and pushes surrounding content outward.  Adding a 2px
+ * border to a word inside a sentence would shift all the text around it,
+ * breaking the page's layout.
+ *
+ * CSS outline is drawn OUTSIDE the box model — it does not affect the
+ * element's size, and it does not push any surrounding content.  It is
+ * rendered on top of the layout, like a decoration that floats above the
+ * normal flow.  This makes it ideal for highlights that must not disturb the
+ * page's existing layout.
+ *
+ * MDN box model reference:
+ *   https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model
+ * MDN outline vs border:
+ *   https://developer.mozilla.org/en-US/docs/Web/CSS/outline
+ */
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* .phish-highlight-high                                                        */
+/*                                                                              */
+/* Applied to <span> elements wrapping high-severity keyword matches.           */
+/* Colours use Tailwind's red palette:                                          */
+/*   background: red-100 (#fee2e2) — a soft red tint, not overpowering          */
+/*   outline:    red-600 (#dc2626) — a clear red border to frame the span       */
+/*   text:       red-900 (#7f1d1d) — deep red so the text stays readable on     */
+/*               the light background (ensures adequate contrast ratio)         */
+/* ─────────────────────────────────────────────────────────────────────────── */
+.phish-highlight-high {
+  background-color: #fee2e2 !important;
+  outline: 2px solid #dc2626 !important;
+  border-radius: 2px !important;  /* slightly rounded corners soften the box */
+  color: #7f1d1d !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* .phish-highlight-medium                                                      */
+/*                                                                              */
+/* Applied to <span> elements wrapping medium-severity keyword matches.         */
+/* Colours use Tailwind's orange palette:                                       */
+/*   background: orange-50  (#fff7ed) — very pale orange tint                  */
+/*   outline:    orange-500 (#f97316) — vivid orange border                    */
+/*   text:       orange-950 (#7c2d12) — deep warm red for readable contrast    */
+/* ─────────────────────────────────────────────────────────────────────────── */
+.phish-highlight-medium {
+  background-color: #fff7ed !important;
+  outline: 2px solid #f97316 !important;
+  border-radius: 2px !important;
+  color: #7c2d12 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+/* .phish-highlight-url                                                         */
+/*                                                                              */
+/* Applied to <a> elements whose href was flagged by the URL or sender rules.  */
+/*                                                                              */
+/* text-decoration: underline wavy #dc2626                                      */
+/*   Draws a wavy (squiggly) underline in red — the same style browsers use     */
+/*   for spell-check errors.  Wavy is more eye-catching than a straight line    */
+/*   and is universally understood as "something is wrong here".                */
+/*                                                                              */
+/* outline: 1px dashed #dc2626                                                  */
+/*   A dashed outline frames the entire link element.  Dashed (rather than      */
+/*   solid) is deliberately subtler — the wavy underline is the primary cue,    */
+/*   the outline is secondary confirmation.                                      */
+/* ─────────────────────────────────────────────────────────────────────────── */
+.phish-highlight-url {
+  text-decoration: underline wavy #dc2626 !important;
+  outline: 1px dashed #dc2626 !important;
+}

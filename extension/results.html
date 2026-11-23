@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrivacyShield: message check</title>
+  <link rel="stylesheet" href="results.css">
+</head>
+<body>
+  <header class="tools">
+    <span class="brand">PrivacyShield</span>
+    <div class="sizes" role="group" aria-label="Text size">
+      <button type="button" id="smaller" aria-label="Make text smaller">A−</button>
+      <button type="button" id="larger" aria-label="Make text larger">A+</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="verdict" class="verdict" aria-live="polite">
+      <div class="icon" id="icon" aria-hidden="true"></div>
+      <div>
+        <h1 id="label">Loading…</h1>
+        <p id="scamType" class="type"></p>
+      </div>
+    </section>
+
+    <section id="explanation-wrap" hidden>
+      <h2>What this means</h2>
+      <p id="explanation"></p>
+    </section>
+
+    <section id="signs-wrap" hidden>
+      <h2>What we noticed</h2>
+      <ul id="signs"></ul>
+    </section>
+
+    <section id="info-wrap" hidden>
+      <h2>What the message asks you for</h2>
+      <ul id="info"></ul>
+    </section>
+
+    <section id="actions-wrap" hidden>
+      <h2>What to do now</h2>
+      <ol id="actions"></ol>
+    </section>
+
+    <section class="help">
+      <h2>Already replied, clicked, or paid?</h2>
+      <p>Call your bank right away using the number on the back of your card. You can report scams at reportfraud.ftc.gov.</p>
+    </section>
+
+    <button type="button" id="close" class="close">Close this page</button>
+    <p class="note">PrivacyShield gives advice only. When in doubt, ask someone you trust.</p>
+  </main>
+
+  <script type="module" src="results.js"></script>
+</body>
+</html>
