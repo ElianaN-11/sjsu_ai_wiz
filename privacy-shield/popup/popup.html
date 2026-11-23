@@ -30,23 +30,22 @@
     </button>
   </div>
 
-  <!-- Fallback: shown when Smart Scan fails (backend error on guidance path) -->
+  <!-- Fallback: shown when Smart Scan (backend) fails -->
   <div id="view-fallback" class="view hidden">
-    <div class="error-icon">⚠️</div>
-    <p class="error-message" id="fallback-message">The analysis could not complete.</p>
-    <button id="fallback-local-btn" class="btn btn-outline btn-block">
-      💻 Run local matching instead
+    <p class="fallback-heading">⚠️ <b>Smart Scan Unavailable</b></p>
+    <p class="fallback-body" id="fallback-message">We couldn't run the Smart Scan on this page (it may be too long, or our server is unreachable). Would you like us to run a quick Basic Scan instead?</p>
+    <button id="fallback-local-btn" class="btn btn-primary btn-block">
+      🔍 Yes, run Basic Scan
     </button>
     <button id="fallback-dismiss-btn" class="btn btn-outline btn-block mt">
-      Go back
+      Cancel
     </button>
   </div>
 
   <!-- Idle: user hasn't analyzed yet -->
   <div id="view-idle" class="view">
     <p class="description">
-      Click the button below to check this page's privacy policy or terms
-      against your preferences.
+      👀 <b>Check this page for privacy risks.</b>
     </p>
 
     <!-- Cloud analysis toggle -->
@@ -54,22 +53,22 @@
       <label class="toggle-label" for="cloud-toggle">
         <input type="checkbox" id="cloud-toggle" />
         <span class="toggle-text">
-          Use AI analysis <span class="badge-new">IBM watsonx</span>
+          🧠 <b>Smart Scan (Requires Internet)</b>
         </span>
       </label>
       <p class="toggle-hint">
-        AI analysis sends the extracted text and your selected preferences to
-        our server and IBM watsonx.ai. Local pattern matching is always run first
-        at no cost and with no data leaving the browser.
+        Smart Scan sends the page text and your selected concerns to our server
+        for AI-powered analysis. Local matching always runs first at no cost
+        and with no data leaving your browser.
       </p>
     </div>
 
+    <p class="language-note">🌐 <b>Please make sure the page is in English before scanning.</b></p>
     <button id="analyze-btn" class="btn btn-primary btn-block">
-      🔍 Analyze this agreement
+      🔍 <b>Scan Page Now</b>
     </button>
     <p class="disclaimer">
-      This is a decision aid, not legal advice.
-      PrivacyShield does not accept agreements on your behalf.
+      ⚠️ <b>Note: This is a helpful guide, not legal advice.</b>
     </p>
   </div>
 
@@ -138,17 +137,14 @@
     <div id="findings-list" class="findings-list" role="list"></div>
     <div id="no-findings" class="no-findings hidden">
       <span class="checkmark">✅</span>
-      <p>No clauses matched your concerns in this document.</p>
-      <p class="sub">This does not mean the policy is acceptable — only that the
-      specific patterns PrivacyShield checks were not found. Always read the
-      full policy yourself.</p>
+      <p>Looks good! We didn't find any of the privacy risks you asked us to watch out for.</p>
+      <p class="sub">Remember: We only check for the specific concerns you selected in your Settings. It is always a good idea to skim the page yourself.</p>
     </div>
     <div id="truncation-notice" class="truncation-notice hidden">
-      ⚠️ This agreement was too long to fully analyze. The results cover only the
-      first part of the document. Read the remainder yourself.
+      ⚠️ This page is extremely long. We checked the most important parts at the top.
     </div>
     <button id="reanalyze-btn" class="btn btn-outline btn-block mt">
-      🔄 Analyze again
+      🔄 Scan again
     </button>
   </div>
 

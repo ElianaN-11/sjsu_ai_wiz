@@ -278,6 +278,27 @@ function truncate(text, maxLen) {
 }
 
 /**
+ * Trim a passage to the single sharpest sentence — the longest one that fits
+ * within maxLen chars.  Falls back to truncate() if no sentence fits.
+ *
+ * @param {string} text
+ * @param {number} [maxLen=160]
+ * @returns {string}
+ */
+function sharpCitation(text, maxLen = 160) {
+  if (!text) return '';
+  const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+  let best = '';
+  for (const s of sentences) {
+    const trimmed = s.trim();
+    if (trimmed.length > best.length && trimmed.length <= maxLen) {
+      best = trimmed;
+    }
+  }
+  return best || truncate(text, maxLen);
+}
+
+/**
  * Build a single finding card element.
  */
 function buildFindingCard(finding, tabId) {
@@ -320,16 +341,18 @@ function buildFindingCard(finding, tabId) {
 
   const passage = document.createElement('div');
   passage.className = 'finding-passage';
+  // Show the sharpest single sentence; hover title reveals the full passage.
   passage.title = finding.passage;
-  passage.textContent = truncate(finding.passage, 280);
+  passage.textContent = sharpCitation(finding.passage);
 
   const locateBtn = document.createElement('button');
   locateBtn.className = 'locate-btn';
   locateBtn.textContent = '📍 Find on page';
   locateBtn.addEventListener('click', () => {
-    chrome.runtime.sendMessage({
-      type: 'PS_HIGHLIGHT',
-      tabId,
+    // Send directly to the tab — bypasses background.js service-worker relay
+    // that caused a race condition / no-response on the locate button.
+    chrome.tabs.sendMessage(tabId, {
+      type: 'PS_SCROLL_TO',
       passage: finding.passage,
     });
   });
@@ -367,10 +390,10 @@ function renderResults(findings, tabId, sourceMode, truncated, sectionErrors) {
   if (sourceBadge) {
     sourceBadge.classList.remove('hidden', 'ai-badge');
     if (sourceMode === 'ai') {
-      sourceBadge.textContent = '🤖 Results from IBM watsonx.ai Granite (evidence verified)';
+      sourceBadge.textContent = '✨ Checked by Smart Scan';
       sourceBadge.classList.add('ai-badge');
     } else if (sourceMode === 'mock') {
-      sourceBadge.textContent = '⚠️ [MOCK] AI analysis — not a real watsonx.ai request';
+      sourceBadge.textContent = '⚠️ Test Mode Scan';
       sourceBadge.classList.add('ai-badge');
     } else {
       sourceBadge.textContent = '💻 Results from local pattern matching (no data sent)';
@@ -507,21 +530,12 @@ async function runAnalysis(useCloud) {
 
   // 4a. If cloud analysis requested, call the backend.
   if (useCloud) {
-    setLoadingText('Sending to IBM watsonx.ai…');
+    setLoadingText('Running Smart Scan…');
     const backendResp = await callBackend(currentParagraphs, currentPrefs);
 
     if (!backendResp.ok) {
-      // Offer to fall back to local analysis rather than dead-ending.
-      const fallback = confirm(
-        `AI analysis failed:\n\n${backendResp.error}\n\n` +
-        'Run local pattern matching instead?'
-      );
-      if (fallback) {
-        const localFindings = analyzeLocally(currentParagraphs, currentPrefs);
-        renderResults(localFindings, currentTabId, 'local', false, []);
-      } else {
-        showError(backendResp.error || 'AI analysis failed.');
-      }
+      // Show the in-popup fallback card instead of a native confirm() dialog.
+      showView('fallback');
       return;
     }
 
@@ -614,24 +628,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── Guidance view buttons ──────────────────────────────────────────────────
 
-  // "Scan & Highlight Consent Links" — send PS_HIGHLIGHT_LINKS to the content script
-  // through background.js which will apply the precision-guarded highlight logic.
+  // "Scan & Highlight Consent Links" — forward PS_HIGHLIGHT_LINKS to the content script.
   $('guidance-scan-btn').addEventListener('click', () => {
     if (!guidanceTabId) return;
     chrome.runtime.sendMessage(
       { type: 'PS_HIGHLIGHT_LINKS', tabId: guidanceTabId },
       (resp) => {
-        if (!resp || !resp.ok) {
-          // Content script didn't find anything to highlight — fall back to idle.
-          showView('idle');
-        }
-        // On success: popup can close; the highlights are on the page.
-        // Keep popup open so the user can see the confirmation (no-op here — just leave view).
+        if (!resp || !resp.ok) showView('idle');
       }
     );
   });
 
-  // "Dismiss" on guidance view → go to the normal idle/analyze view.
+  // "Dismiss" — go to the normal idle/analyze view.
   $('guidance-dismiss-btn').addEventListener('click', () => {
     showView('idle');
   });
@@ -652,9 +660,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ── 3-path routing on popup open ──────────────────────────────────────────
-  // Path 1: check if the current tab has guidance (consent links detected).
-  // Path 2: check if onboarding is needed.
-  // Path 3: normal idle view.
+  // Path 1: onboarding needed → show error/welcome.
+  // Path 2: guidance session on this tab → show guidance view.
+  // Path 3: normal idle view (default).
 
   chrome.storage.local.get({ privacyShieldOnboarded: false }, (result) => {
     if (!result.privacyShieldOnboarded) {
@@ -664,13 +672,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Check for guidance session on the active tab.
+    // Check whether signup-detector found consent links on the active tab.
     chrome.runtime.sendMessage({ type: 'PS_CHECK_GUIDANCE' }, (resp) => {
       if (resp && resp.hasGuidance && resp.tabId) {
         guidanceTabId = resp.tabId;
         showView('guidance');
       }
-      // Otherwise stay on the default idle view (already shown).
+      // Otherwise stay on the default idle view.
     });
   });
 });

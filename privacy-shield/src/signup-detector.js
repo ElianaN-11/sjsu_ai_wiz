@@ -40,6 +40,10 @@
 
   // ── Patterns ───────────────────────────────────────────────────────────────
 
+  // Search engine results pages — never show guidance on these.
+  const SEARCH_ENGINE_PATTERN =
+    /^https?:\/\/(www\.)?(google\.|bing\.com|search\.yahoo\.|duckduckgo\.com|baidu\.com|yandex\.)/i;
+
   // ToS/privacy keywords in <a> href or link text.
   const LEGAL_LINK_PATTERN = /terms|conditions|privacy|policy|eula|cookie/i;
 
@@ -369,6 +373,9 @@
   });
 
   // ── Initialise ─────────────────────────────────────────────────────────────
+
+  // Search engine guard — do nothing on SERP pages (Google, Bing, etc.).
+  if (SEARCH_ENGINE_PATTERN.test(location.href)) return;
 
   injectStyles();
   scanForCheckboxes(document.body);
