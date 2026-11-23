@@ -1,0 +1,167 @@
+/* onboarding.css */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f8fafc;
+  --surface:  #ffffff;
+  --border:   #e2e8f0;
+  --text:     #1e293b;
+  --muted:    #64748b;
+  --accent:   #2563eb;
+  --accent-h: #1d4ed8;
+  --green:    #16a34a;
+  --yellow:   #ca8a04;
+  --red:      #dc2626;
+  --radius:   10px;
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.logo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+.tagline {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Main */
+.main h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+.intro {
+  color: var(--muted);
+  margin-bottom: 0.8rem;
+  font-size: 0.97rem;
+}
+
+/* Topic card */
+.topic-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.6rem;
+  margin: 1.2rem 0;
+}
+.topic-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.topic-desc {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* Radio group */
+.radio-group {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.radio-option {
+  flex: 1 1 auto;
+}
+.radio-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.radio-option label {
+  display: block;
+  text-align: center;
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: var(--bg);
+  transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+.radio-option input:checked + label { font-weight: 700; }
+
+/* Per-choice colours */
+.radio-option[data-value="concerned"] input:checked + label {
+  border-color: var(--red);
+  background: #fef2f2;
+  color: var(--red);
+}
+.radio-option[data-value="okay"] input:checked + label {
+  border-color: var(--green);
+  background: #f0fdf4;
+  color: var(--green);
+}
+.radio-option[data-value="unsure"] input:checked + label {
+  border-color: var(--yellow);
+  background: #fefce8;
+  color: var(--yellow);
+}
+.radio-option label:hover {
+  border-color: var(--accent);
+  background: #eff6ff;
+}
+
+/* Actions */
+.actions {
+  margin-top: 2rem;
+  text-align: center;
+}
+.btn {
+  display: inline-block;
+  padding: 0.8rem 2.2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-h); }
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Disclaimer */
+.disclaimer {
+  margin-top: 2rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  border-top: 1px solid var(--border);
+  padding-top: 1.2rem;
+}
