@@ -254,7 +254,7 @@ function backendFindingToUI(f) {
 const $ = (id) => document.getElementById(id);
 
 function showView(name) {
-  const views = ['idle', 'disclosure', 'loading', 'error', 'results'];
+  const views = ['guidance', 'fallback', 'idle', 'disclosure', 'loading', 'error', 'results'];
   views.forEach((v) => {
     const el = $('view-' + v);
     if (el) el.classList.toggle('hidden', v !== name);
@@ -441,10 +441,11 @@ function markDisclosureAcked() {
 
 // ── Main flow ─────────────────────────────────────────────────────────────────
 
-let currentTabId       = null;
-let currentParagraphs  = null;
-let currentPrefs       = null;
-let pendingCloudAnalysis = false;
+let currentTabId          = null;
+let currentParagraphs     = null;
+let currentPrefs          = null;
+let pendingCloudAnalysis  = false;
+let guidanceTabId         = null; // tab that has consent links detected
 
 async function runAnalysis(useCloud) {
   showView('loading');
@@ -611,12 +612,65 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Check if onboarding is needed.
+  // ── Guidance view buttons ──────────────────────────────────────────────────
+
+  // "Scan & Highlight Consent Links" — send PS_HIGHLIGHT_LINKS to the content script
+  // through background.js which will apply the precision-guarded highlight logic.
+  $('guidance-scan-btn').addEventListener('click', () => {
+    if (!guidanceTabId) return;
+    chrome.runtime.sendMessage(
+      { type: 'PS_HIGHLIGHT_LINKS', tabId: guidanceTabId },
+      (resp) => {
+        if (!resp || !resp.ok) {
+          // Content script didn't find anything to highlight — fall back to idle.
+          showView('idle');
+        }
+        // On success: popup can close; the highlights are on the page.
+        // Keep popup open so the user can see the confirmation (no-op here — just leave view).
+      }
+    );
+  });
+
+  // "Dismiss" on guidance view → go to the normal idle/analyze view.
+  $('guidance-dismiss-btn').addEventListener('click', () => {
+    showView('idle');
+  });
+
+  // ── Fallback view buttons ──────────────────────────────────────────────────
+
+  $('fallback-local-btn').addEventListener('click', () => {
+    if (currentParagraphs && currentPrefs) {
+      const localFindings = analyzeLocally(currentParagraphs, currentPrefs);
+      renderResults(localFindings, currentTabId, 'local', false, []);
+    } else {
+      runAnalysis(false);
+    }
+  });
+
+  $('fallback-dismiss-btn').addEventListener('click', () => {
+    showView('idle');
+  });
+
+  // ── 3-path routing on popup open ──────────────────────────────────────────
+  // Path 1: check if the current tab has guidance (consent links detected).
+  // Path 2: check if onboarding is needed.
+  // Path 3: normal idle view.
+
   chrome.storage.local.get({ privacyShieldOnboarded: false }, (result) => {
     if (!result.privacyShieldOnboarded) {
       showError(
         'Welcome to PrivacyShield! Click ⚙️ above to set your privacy preferences before analyzing a page.'
       );
+      return;
     }
+
+    // Check for guidance session on the active tab.
+    chrome.runtime.sendMessage({ type: 'PS_CHECK_GUIDANCE' }, (resp) => {
+      if (resp && resp.hasGuidance && resp.tabId) {
+        guidanceTabId = resp.tabId;
+        showView('guidance');
+      }
+      // Otherwise stay on the default idle view (already shown).
+    });
   });
 });

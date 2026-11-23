@@ -22,11 +22,21 @@
   "permissions": [
     "storage",
     "scripting",
-    "activeTab"
+    "activeTab",
+    "tabs"
   ],
 
   "host_permissions": [
-    "http://127.0.0.1:3001/*"
+    "http://127.0.0.1:3001/*",
+    "<all_urls>"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/signup-detector.js"],
+      "run_at": "document_idle"
+    }
   ],
 
   "content_security_policy": {

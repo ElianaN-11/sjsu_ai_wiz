@@ -319,3 +319,29 @@ body {
   margin-top: 0.5rem;
   line-height: 1.45;
 }
+
+/* ── Guidance view ── */
+.guidance-banner {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+.guidance-subline {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+  line-height: 1.5;
+}
+.guidance-hint {
+  font-size: 0.82rem;
+  color: var(--text);
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  text-align: center;
+}
