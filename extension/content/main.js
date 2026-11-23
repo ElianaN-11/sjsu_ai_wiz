@@ -2,6 +2,7 @@ import { getAdapter } from './adapters.js';
 import { showBanner } from './overlay.js';
 import * as scamModule from '../pipeline/scamAnalyzer.js';
 import { analyzeWithProxy } from '../pipeline/watsonxClient.js';
+import { checkKeywords, checkURLs, checkSenderDomain } from '../pipeline/phishingRules.js';
 
 // Tolerate either `export function analyze` or a default export.
 const analyze = scamModule.analyze ?? scamModule.default?.analyze ?? scamModule.default;
@@ -53,11 +54,44 @@ async function scan() {
 
       let result;
       try {
-        // Step 1 — rule-based analysis (instant, offline)
+        // Step 1 — rule-based scam analysis (instant, offline)
         result = await analyze(text);
         console.debug('[PS] rule result:', result.riskLevel, result.scamType);
 
-        // Step 2 — AI fallback if rules are inconclusive
+        // Step 2 — phishing rules: URL/sender checks on the email element
+        const links = [...el.querySelectorAll('a[href]')]
+          .map((a) => ({ displayText: (a.innerText || '').trim(), href: a.href }))
+          .filter((l) => l.href && !l.href.startsWith('mailto:') && !l.href.startsWith('javascript:'));
+        const senderText = subject; // subject line often contains sender info
+        const phishFindings = [
+          ...checkKeywords(body),
+          ...checkURLs(links),
+          ...checkSenderDomain(senderText),
+        ];
+
+        // Step 3 — merge phishing findings into the result
+        if (phishFindings.length > 0) {
+          // Escalate risk level if phishing checks found high-severity signals
+          const highCount = phishFindings.filter((f) => f.severity === 'high').length;
+          const medCount  = phishFindings.filter((f) => f.severity === 'medium').length;
+          const phishSigns = phishFindings.map((f) => f.description);
+
+          // Escalate: any high phishing finding → at least medium; 2+ high → high
+          let escalatedLevel = result.riskLevel;
+          if (highCount >= 2 && escalatedLevel !== 'high') escalatedLevel = 'high';
+          else if (highCount >= 1 && escalatedLevel === 'uncertain') escalatedLevel = 'medium';
+          else if (highCount >= 1 && escalatedLevel === 'low') escalatedLevel = 'medium';
+          else if (medCount >= 2 && escalatedLevel === 'uncertain') escalatedLevel = 'low';
+
+          result = {
+            ...result,
+            riskLevel: escalatedLevel,
+            warningSigns: [...(result.warningSigns || []), ...phishSigns],
+          };
+          console.debug('[PS] phishing findings:', phishFindings.length, '→ escalated to', escalatedLevel);
+        }
+
+        // Step 4 — AI fallback if rules are inconclusive
         if (result.riskLevel === 'low' || result.riskLevel === 'uncertain') {
           const aiResult = await analyzeWithProxy(text);
           if (aiResult) {
