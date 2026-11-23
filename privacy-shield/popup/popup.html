@@ -14,6 +14,34 @@
 
   <!-- ── Views (only one visible at a time) ── -->
 
+  <!-- Guidance: shown when signup-detector found consent links on a sign-up page -->
+  <div id="view-guidance" class="view hidden">
+    <div class="guidance-banner">🛡️ Consent links detected on this page</div>
+    <p class="guidance-subline">
+      This page asks you to agree to terms before signing up. Use the button below
+      to highlight the specific links so you can review them.
+    </p>
+    <p class="guidance-hint">👇 Click Scan to highlight the consent links on this page.</p>
+    <button id="guidance-scan-btn" class="btn btn-primary btn-block">
+      🔍 Scan &amp; Highlight Consent Links
+    </button>
+    <button id="guidance-dismiss-btn" class="btn btn-outline btn-block mt">
+      Dismiss — Analyze privacy policy instead
+    </button>
+  </div>
+
+  <!-- Fallback: shown when Smart Scan fails (backend error on guidance path) -->
+  <div id="view-fallback" class="view hidden">
+    <div class="error-icon">⚠️</div>
+    <p class="error-message" id="fallback-message">The analysis could not complete.</p>
+    <button id="fallback-local-btn" class="btn btn-outline btn-block">
+      💻 Run local matching instead
+    </button>
+    <button id="fallback-dismiss-btn" class="btn btn-outline btn-block mt">
+      Go back
+    </button>
+  </div>
+
   <!-- Idle: user hasn't analyzed yet -->
   <div id="view-idle" class="view">
     <p class="description">
