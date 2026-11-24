@@ -72,5 +72,5 @@
  */
 
 // WATSONX CONFIG — fill these in before using "Send to AI Agent"
-const WATSONX_API_KEY    = 'REDACTED_API_KEY';   // your IBM Cloud API key
-const WATSONX_PROJECT_ID = 'REDACTED_PROJECT_ID';   // your watsonx.ai project ID
+const WATSONX_API_KEY    = '';   // your IBM Cloud API key
+const WATSONX_PROJECT_ID = '';   // your watsonx.ai project ID
