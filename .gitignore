@@ -7,3 +7,6 @@ node_modules/
 credentials.json
 service-account*.json
 .DS_Store
+
+# Phishing scanner config contains API keys — never track
+phishing-scanner/config.js
